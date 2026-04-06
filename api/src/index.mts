@@ -1,0 +1,56 @@
+import dotenv from "dotenv";
+import express, { json } from "express";
+import cors from "cors";
+import { createServer } from "node:http";
+import { Server } from "socket.io";
+import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
+
+dotenv.config();
+
+const app = express();
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  }),
+);
+
+const server = createServer(app);
+
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:5173",
+    credentials: true,
+  },
+});
+
+io.on("connection", (socket) => {
+  console.log("A new user connected");
+
+  socket.on("disconnect", () => {
+    console.log("A user disconnected");
+  });
+});
+
+const port = process.env.PORT || 3000;
+const dbUrl = process.env.MONGO_URL;
+
+if (!dbUrl) throw Error("You are missing Mongo Url");
+
+app.use(json());
+app.use(cookieParser());
+
+//Våra routers ska läggas in här:
+app.use("/register");
+app.use("/login");
+
+server.listen(port, async () => {
+  try {
+    await mongoose.connect(dbUrl);
+    console.log("Api is running");
+  } catch (error) {
+    console.error(error);
+  }
+});
