@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { Server } from "socket.io";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
+import { registerRouter } from "./routers/registerRouter.mjs";
 
 dotenv.config();
 
@@ -37,13 +38,14 @@ io.on("connection", (socket) => {
 const port = process.env.PORT || 3000;
 const dbUrl = process.env.MONGO_URL;
 
+//Jag har testat med min mongo länk, kommer ta bort den vid merge. Men rätt mongo url måste in i env filen.
 if (!dbUrl) throw Error("You are missing Mongo Url");
 
 app.use(json());
 app.use(cookieParser());
 
 //Våra routers ska läggas in här:
-//app.use("/register");
+app.use("/register", registerRouter);
 //app.use("/login");
 
 server.listen(port, async () => {
