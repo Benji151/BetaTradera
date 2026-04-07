@@ -1,6 +1,6 @@
-import type { BidDto } from  "./BidDTO.mjs";
+import type { BidDTO } from  "./BidDTO.mjs";
 
-export type AuctionDto = {
+export type AuctionDTO = {
     id: string;
     title: string;
     description: string;
@@ -8,5 +8,5 @@ export type AuctionDto = {
     currentPrice: number;
     endsAt: Date;
     createdBy: string;
-    bids: BidDto[];
+    bids: BidDTO[];
 };

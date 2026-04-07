@@ -1,4 +1,4 @@
-export type BidDto = {
+export type BidDTO = {
     userId: string;
     amount: number;
     createdAt: Date;

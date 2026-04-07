@@ -1,10 +1,12 @@
 import { Schema,model, type InferSchemaType } from "mongoose";
 import { bidSchema } from "./BidSchema.mjs";
-import type { AuctionDto } from "./AuctionDTO.mjs";
+import type { AuctionDTO } from "./AuctionDTO.mjs";
 
 
-const actionSchema= new Schema({
-    titel:{type: String, required: true},
+
+
+const auctionSchema = new Schema({
+    title:{type: String, required: true},
 
       description:{ type: String,required: true},
 
@@ -20,12 +22,12 @@ const actionSchema= new Schema({
 
 });
 
-export const Auction = model("Auction", actionSchema);
-export type AuctionFromDb = InferSchemaType<typeof actionSchema> & {_id: string};
-export const convertToAuctionDto = (dbAuction: AuctionFromDb): AuctionDto => {
+export const Auction = model("Auction", auctionSchema);
+export type AuctionFromDb = InferSchemaType<typeof auctionSchema> & {_id: string};
+export const convertToAuctionDto = (dbAuction: AuctionFromDb): AuctionDTO => {
     return{
         id : dbAuction._id,
-        title: dbAuction.titel,
+        title: dbAuction.title,
         description: dbAuction.description,
         startPrice: dbAuction.startPrice,
         currentPrice: dbAuction.currentPrice,
@@ -37,7 +39,7 @@ export const convertToAuctionDto = (dbAuction: AuctionFromDb): AuctionDto => {
             createdAt: bid.createdAt,
         })),
     };
-    }
+    };
 
 
 
