@@ -1,4 +1,4 @@
-import type { BidDto } from "./BidDto.mjs";
+import type { BidDto } from  "./BidDTO.mjs";
 
 export type AuctionDto = {
     id: string;

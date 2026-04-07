@@ -1,6 +1,6 @@
 import { Schema,model, type InferSchemaType } from "mongoose";
 import { bidSchema } from "./BidSchema.mjs";
-import type { AuctionDto } from "./AuctionDto.mjs";
+import type { AuctionDto } from "./AuctionDTO.mjs";
 
 
 const actionSchema= new Schema({
