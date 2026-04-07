@@ -43,8 +43,8 @@ app.use(json());
 app.use(cookieParser());
 
 //Våra routers ska läggas in här:
-app.use("/register");
-app.use("/login");
+//app.use("/register");
+//app.use("/login");
 
 server.listen(port, async () => {
   try {
