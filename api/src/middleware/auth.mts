@@ -1,0 +1,33 @@
+import jwt from "jsonwebtoken";
+import type { Request, Response, NextFunction } from "express";
+import { User } from "../models/userSchema.mjs";
+import type { UserDTO } from "../models/userDTO.mjs";
+
+const STATUS_UNAUTHORIZED = 401;
+const STATUS_FORBIDDEN = 403;
+
+const sendAuthError = (res: Response, errorMessage: string, statusCode: number) => {
+    return res.status(statusCode).send({ error: errorMessage });
+};
+
+export const authMiddleware = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+          const authToken = req.cookies["login"];
+        if (!authToken) {
+            return sendAuthError(res, "No token provided", STATUS_UNAUTHORIZED);
+         }
+
+          const JWT_SECRET = process.env.JWT_SECRET;
+         const decodedToken = jwt.verify(authToken, JWT_SECRET) as UserDTO;
+          const userFromDb = await User.findOne({ email: decodedToken.email });
+
+        if (!userFromDb) {
+            return sendAuthError(res, "User not found", STATUS_FORBIDDEN);
+        }
+        
+        next();
+    } catch (error) {
+        console.error("Authentication error:", error);
+        return sendAuthError(res, "Authentication failed", STATUS_UNAUTHORIZED);
+    }
+};
