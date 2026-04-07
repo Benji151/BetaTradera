@@ -6,6 +6,7 @@ import { Server } from "socket.io";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import { registerRouter } from "./routers/registerRouter.mjs";
+import { loginRouter } from "./routers/loginRouter.mjs";
 
 dotenv.config();
 
@@ -46,7 +47,7 @@ app.use(cookieParser());
 
 //Våra routers ska läggas in här:
 app.use("/register", registerRouter);
-//app.use("/login");
+app.use("/login", loginRouter);
 
 server.listen(port, async () => {
   try {
