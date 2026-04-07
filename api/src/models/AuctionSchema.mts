@@ -24,13 +24,18 @@ export const Auction = model("Auction", actionSchema);
 export type AuctionFromDb = InferSchemaType<typeof actionSchema> & {_id: string};
 export const convertToAuctionDto = (dbAuction: AuctionFromDb): AuctionDto => {
     return{
+        id : dbAuction._id,
         title: dbAuction.titel,
         description: dbAuction.description,
         startPrice: dbAuction.startPrice,
         currentPrice: dbAuction.currentPrice,
         endsAt: dbAuction.endsAt,
         createdBy: dbAuction.createdBy,
-        bids: dbAuction.bids,
+        bids: dbAuction.bids.map((bid) => ({
+            userId: bid.userId,
+            amount: bid.amount,
+            createdAt: bid.createdAt,
+        })),
     };
     }
 

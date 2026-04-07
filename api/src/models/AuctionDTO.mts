@@ -1,6 +1,7 @@
 import type { BidDto } from "./BidDto.mjs";
 
 export type AuctionDto = {
+    id: string;
     title: string;
     description: string;
     startPrice: number;
