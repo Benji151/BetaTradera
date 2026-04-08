@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import { registerRouter } from "./routers/registerRouter.mjs";
 import { loginRouter } from "./routers/loginRouter.mjs";
 import { logoutRouter } from "./routers/logoutRouter.mjs";
+import { auctionRouter } from "./routers/auctionRoutes.mjs";
 
 dotenv.config();
 
@@ -50,6 +51,19 @@ app.use(cookieParser());
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
 app.use("/logout", logoutRouter);
+app.use("/auctions", auctionRouter);
+
+// Test-route 
+app.get("/", (req, res) => {
+  res.json({ 
+    message: "Auktions-API är igång!",
+    endpoints: {
+      getAll: "GET /auctions",
+      getOne: "GET /auctions/:id",
+      create: "POST /auctions"
+    }
+  });
+});
 
 server.listen(port, async () => {
   try {
