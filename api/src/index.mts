@@ -8,6 +8,8 @@ import mongoose from "mongoose";
 import { registerRouter } from "./routers/registerRouter.mjs";
 import { loginRouter } from "./routers/loginRouter.mjs";
 import { logoutRouter } from "./routers/logoutRouter.mjs";
+import { auctionHandler } from "./socket/auctionHandler.mjs";
+import type { ClientToServerEvents, ServerToClientEvents } from "./types/socket.mjs";
 
 dotenv.config();
 
@@ -22,7 +24,7 @@ app.use(
 
 const server = createServer(app);
 
-const io = new Server(server, {
+const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
   cors: {
     origin: "http://localhost:5173",
     credentials: true,
@@ -30,6 +32,7 @@ const io = new Server(server, {
 });
 
 io.on("connection", (socket) => {
+  auctionHandler(io);
   console.log("A new user connected");
 
   socket.on("disconnect", () => {
