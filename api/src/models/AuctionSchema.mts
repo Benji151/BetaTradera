@@ -10,7 +10,7 @@ const auctionSchema = new Schema({
 
       description:{ type: String,required: true},
 
-      startPrice:{ type: Number,required: true},
+      startingPrice:{ type: Number,required: true},
 
         currentPrice:{ type: Number,required: true},
 
@@ -23,13 +23,13 @@ const auctionSchema = new Schema({
 });
 
 export const Auction = model("Auction", auctionSchema);
-export type AuctionFromDb = InferSchemaType<typeof auctionSchema> & {_id: string};
-export const convertToAuctionDto = (dbAuction: AuctionFromDb): AuctionDTO => {
+export type AuctionFromDb = InferSchemaType<typeof auctionSchema> & {_id: unknown};
+export const convertDbAuctionToDTO = (dbAuction: AuctionFromDb): AuctionDTO => {
     return{
-        id : dbAuction._id,
+        id: String(dbAuction._id),
         title: dbAuction.title,
         description: dbAuction.description,
-        startPrice: dbAuction.startPrice,
+        startingPrice: dbAuction.startingPrice,
         currentPrice: dbAuction.currentPrice,
         endsAt: dbAuction.endsAt,
         createdBy: dbAuction.createdBy,

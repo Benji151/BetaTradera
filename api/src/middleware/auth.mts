@@ -18,6 +18,10 @@ export const authMiddleware = async (req: Request, res: Response, next: NextFunc
          }
 
           const JWT_SECRET = process.env.JWT_SECRET;
+            if (!JWT_SECRET) {
+                return sendAuthError(res, "JWT secret not configured", STATUS_UNAUTHORIZED);
+            }
+
          const decodedToken = jwt.verify(authToken, JWT_SECRET) as UserDTO;
           const userFromDb = await User.findOne({ email: decodedToken.email });
 

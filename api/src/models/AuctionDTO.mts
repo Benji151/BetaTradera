@@ -4,7 +4,7 @@ export type AuctionDTO = {
     id: string;
     title: string;
     description: string;
-    startPrice: number;
+    startingPrice: number;
     currentPrice: number;
     endsAt: Date;
     createdBy: string;
