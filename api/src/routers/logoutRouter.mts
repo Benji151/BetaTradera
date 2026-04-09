@@ -15,6 +15,6 @@ logoutRouter.post("/", async (_, res) => {
     res.status(200).json(result);
   } catch (error: any) {
     console.error(error);
-    res.status(500).json({ error: error.message });
+    res.status(400).json({ error: error.message });
   }
 });
