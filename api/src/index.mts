@@ -8,7 +8,7 @@ import mongoose from "mongoose";
 import { registerRouter } from "./routers/registerRouter.mjs";
 import { loginRouter } from "./routers/loginRouter.mjs";
 import { logoutRouter } from "./routers/logoutRouter.mjs";
-import { auctionHandler } from "./socket/auctionHandler.mjs";
+import { registerAuctionSocketHandlers } from "./socket/auctionSocket.mjs";
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
@@ -36,7 +36,7 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
 });
 
 io.on("connection", (socket) => {
-  auctionHandler(io);
+  registerAuctionSocketHandlers(io, socket);
   console.log("A new user connected");
 
   socket.on("disconnect", () => {

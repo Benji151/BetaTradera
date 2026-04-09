@@ -6,7 +6,8 @@ import { Auction,convertDbAuctionToDTO } from "../models/AuctionSchema.mjs";
   };
 
   export const getAuctionById = async (id: string) => {
-    return await Auction.findById(id);
+    const auctionFromDb = await Auction.findById(id);
+    return auctionFromDb ? convertDbAuctionToDTO(auctionFromDb) : null;
   };
 
    export const createAuction = async (

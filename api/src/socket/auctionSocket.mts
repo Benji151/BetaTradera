@@ -1,29 +1,78 @@
 import { Server, Socket } from "socket.io";
 import { getAuctionById } from "../controllers/auctionController.mjs";
+import { Auction } from "../models/AuctionSchema.mjs";
+import type {
+  ClientToServerEvents,
+  ServerToClientEvents,
+} from "../types/socket.mjs";
 import type {
   JoinAuctionData,
   LeaveAuctionData,
+  NewBidData,
 } from "../types/socketTypes.mjs";
 
-export const registerAuctionSocketHandlers = (io: Server, socket: Socket) => {
-  socket.on("join-auction", async (data: JoinAuctionData) => {
+export const registerAuctionSocketHandlers = (
+  io: Server<ClientToServerEvents, ServerToClientEvents>,
+  socket: Socket<ClientToServerEvents, ServerToClientEvents>,
+) => {
+  // Join an auction room
+  socket.on("joinAuction", async (data: JoinAuctionData) => {
     const { auctionId } = data;
-
     await socket.join(auctionId);
-    console.log(`Socket ${socket.id} joined auction room:  ${auctionId}`);
-    console.log(`Socket is in rooms:`, socket.rooms);
+    console.log(`Socket ${socket.id} joined auction room: ${auctionId}`);
 
     try {
       const auction = await getAuctionById(auctionId);
-      socket.emit("auction-data", auction); // Skicka all historik till den som joinade rummet
+      if (!auction) {
+        socket.emit("error", { message: "Auction not found" });
+        return;
+      }
+      socket.emit("auctionData", auction); // Send full auction data (including all bids)
     } catch (error) {
       socket.emit("error", { message: "Auction not found" });
     }
   });
 
-  socket.on("leave-auction", (data: LeaveAuctionData) => {
+  // Leave an auction room
+  socket.on("leaveAuction", (data: LeaveAuctionData) => {
     const { auctionId } = data;
     socket.leave(auctionId);
-    console.log(`Socket ${socket.id} left auction room:  ${auctionId}`);
+    console.log(`Socket ${socket.id} left auction room: ${auctionId}`);
+  });
+
+  // Handle new bids
+  socket.on("newBid", async (data: NewBidData) => {
+    const { auctionId, bid } = data;
+    try {
+      const auction = await Auction.findById(auctionId);
+      if (!auction) {
+        return socket.emit("bidRejected", "Auction not found");
+      }
+      if (auction.endsAt < new Date()) {
+        return socket.emit("bidRejected", "Auction has ended");
+      }
+      if (bid.amount <= auction.currentPrice) {
+        return socket.emit(
+          "bidRejected",
+          "Bid amount must be higher than current price",
+        );
+      }
+
+      // Add and save the bid
+      const newBid = {
+        userId: bid.userId,
+        amount: bid.amount,
+        createdAt: new Date(),
+      };
+      auction.bids.push(newBid);
+      auction.currentPrice = bid.amount;
+      await auction.save();
+
+      // Broadcast to the room (only members receive it)
+      io.to(auctionId).emit("bidUpdated", newBid);
+    } catch (error) {
+      console.error("Error processing bid:", error);
+      socket.emit("bidRejected", "Internal server error");
+    }
   });
 };
