@@ -1,0 +1,115 @@
+@import 'variables';
+
+// Centrera något (flexbox)
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// Centrera i kolumn
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+// Kort-stil (återanvänds för alla kort)
+@mixin card {
+  background: $color-white;
+  border-radius: $border-radius-base;
+  box-shadow: $shadow-base;
+  padding: $space-lg;
+  transition: transform $transition-base, box-shadow $transition-base;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+}
+
+// Knapp-stil (grund)
+@mixin button-base {
+  height: $button-height;
+  padding: 0 $space-lg;
+  border: none;
+  border-radius: $border-radius-base;
+  font-size: $font-size-base;
+  font-weight: $font-semibold;
+  cursor: pointer;
+  transition: background $transition-fast, transform $transition-fast;
+  
+  &:hover {
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Primär knapp (blå)
+@mixin button-primary {
+  @include button-base;
+  background: $color-primary;
+  color: $color-white;
+  
+  &:hover {
+    background: $color-primary-dark;
+  }
+}
+
+// Input-fält
+@mixin input {
+  height: $input-height;
+  padding: 0 $space-base;
+  border: $border-width-normal solid $border-color;
+  border-radius: $border-radius-base;
+  font-size: $font-size-base;
+  
+  &:focus {
+    outline: none;
+    border-color: $color-primary;
+    box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+  }
+}
+
+// Dölj element
+@mixin hidden {
+  display: none !important;
+}
+
+// Toast-meddelande
+@mixin toast {
+  position: fixed;
+  bottom: $space-xl;
+  right: $space-xl;
+  padding: $space-base $space-lg;
+  border-radius: $border-radius-base;
+  color: $color-white;
+  font-weight: $font-semibold;
+  opacity: 0;
+  transform: translateY(100px);
+  transition: all $transition-slow;
+  z-index: $z-toast;
+  
+  &.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsiv media query
+@mixin responsive($breakpoint) {
+  @if $breakpoint == sm {
+    @media (min-width: $breakpoint-sm) { @content; }
+  }
+  @if $breakpoint == md {
+    @media (min-width: $breakpoint-md) { @content; }
+  }
+  @if $breakpoint == lg {
+    @media (min-width: $breakpoint-lg) { @content; }
+  }
+  @if $breakpoint == xl {
+    @media (min-width: $breakpoint-xl) { @content; }
+  }
+}

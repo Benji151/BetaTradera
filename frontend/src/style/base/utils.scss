@@ -1,0 +1,92 @@
+@import 'variables';
+@import 'mixins';
+
+// Knappar
+.btn-primary {
+  @include button-primary;
+}
+
+.btn-secondary {
+  @include button-base;
+  background: $color-gray-300;
+  color: $color-gray-800;
+  
+  &:hover {
+    background: $color-gray-400;
+  }
+}
+
+// Input-fält
+input, textarea {
+  @include input;
+  width: 100%;
+  margin-bottom: $space-base;
+}
+
+textarea {
+  min-height: 100px;
+  padding: $space-base;
+  resize: vertical;
+}
+
+// Auktionskort
+.auction-card {
+  @include card;
+  margin-bottom: $space-base;
+  cursor: pointer;
+  border-left: $border-width-thick solid transparent;
+  
+  &.open {
+    border-left-color: $color-secondary;
+  }
+  
+  &.closed {
+    border-left-color: $color-error;
+    opacity: 0.8;
+  }
+  
+  &.selected {
+    border: $border-width-normal solid $color-primary;
+    background: $color-primary-light;
+  }
+}
+
+// Status-badges
+.badge {
+  display: inline-block;
+  padding: $space-xs $space-sm;
+  border-radius: $border-radius-circle;
+  font-size: $font-size-xs;
+  font-weight: $font-bold;
+  text-transform: uppercase;
+  
+  &.live {
+    background: $color-secondary;
+    color: $color-white;
+  }
+  
+  &.ended {
+    background: $color-error;
+    color: $color-white;
+  }
+}
+
+// Toast
+.toast {
+  @include toast;
+  
+  &.success {
+    background: $color-success;
+  }
+  
+  &.error {
+    background: $color-error;
+  }
+}
+
+// Error-meddelanden
+.error {
+  color: $color-error;
+  font-size: $font-size-sm;
+  min-height: 20px;
+}
