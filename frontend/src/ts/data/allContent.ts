@@ -11,7 +11,7 @@ export const AUCTION_CARDS: Auction[] = [
     currentPrice: 150,
     sellerId: "user1",
     sellerName: "John",
-    endTime: new Date().toISOString(),
+    endTime: new Date(),
     bids: [],
     status: "active"
   },
@@ -24,7 +24,7 @@ export const AUCTION_CARDS: Auction[] = [
     currentPrice: 75,
     sellerId: "user2",
     sellerName: "Jane",
-    endTime: new Date().toISOString(),
+    endTime: new Date(),
     bids: [],
     status: "active"
   }

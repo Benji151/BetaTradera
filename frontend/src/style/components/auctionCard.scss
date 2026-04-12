@@ -1,8 +1,73 @@
+@use '../base/variables' as *;
+@use '../base/mixins' as *;
 
-.auction-card {
- @include card;
- margin-bottom: $space-base;
- 
+#auction-list-cards-container{
+    padding: $space-2xl;
+    margin:0 auto;
+}
+.auction-list-container-description{
+    font-size: $font-size-lg;
+    margin-bottom: $space-lg;
+    color: $color-gray-800;
+    
+}
+.create-auction-btn{
+    @include button-primary;
+    margin-bottom: $space-2xl;
 }
 
+.auction-cards-container{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: $space-lg;
+}
+.auction-card{
+    @include card;
+}
 
+.auction-card-header{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: $space-md;
+
+    .auction-card-title{
+        font-size: $font-size-xl;
+        font-weight: $font-bold;
+        color: $color-gray-900;
+    }
+}
+
+.auction-card-seller{
+    font-size: $font-size-sm;
+    color: $color-gray-600;
+}
+.auction-card-description{
+    font-size: $font-size-base;
+    color: $color-gray-700;
+    margin-bottom: $space-md;
+}
+
+.auction-card-footer{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid $border-color-active;
+    padding-top: $space-md;
+    margin-top: $space-sm;
+
+    .auction-card-price{
+        font-size: $font-size-lg;
+        font-weight: $font-semibold;
+        color: $color-primary;
+    }
+
+    .auction-card-time-left{
+        font-size: $font-size-sm;
+        color: $color-primary-light;
+        background-color: $color-gray-600;
+        padding: $space-xs $space-sm;
+        border-radius: $border-radius-circle;
+    
+    }
+}

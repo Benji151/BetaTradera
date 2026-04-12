@@ -1,20 +1,41 @@
 
-    header {
-    display: flex;
-    height: $header-height;
-    top:0;
-    z-index: $z-sticky;
-    border-bottom: $border-width-normal solid $border-color;
-    position: sticky;
+@use '../base/variables' as *;
+@use '../base/mixins.scss' as *;
 
-}
+
 .header-container {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    width: 100%;
-    max-width: $container-lg; 
-    margin: 0 auto;
-    padding: $space-lg;
-    background-color: $color-primary;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: $space-2xl;
+ background-color: $color-gray-400;
+}
+
+.header-logo-container {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  color: $color-primary;
+}
+
+.header-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color:$color-black;
+}
+
+.header-btn-container {
+  margin-left: auto; 
+  display: flex;
+  gap: $space-sm;
+}
+
+.header-btn {
+  @include button-primary;
 }

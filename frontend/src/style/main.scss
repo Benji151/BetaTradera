@@ -1,6 +1,6 @@
-@import "./base/variables.scss";
-@import "./base/mixins.scss";
-@import "./base/utils.scss";
+@use "./base/variables.scss" as *;
+@use "./base/mixins.scss" as *;
+@use "./base/utils.scss" ;
 
-@import "./components/header.scss";
-@import "./components/auctionCard.scss";
+@use "./components/header.scss";
+@use "./components/auctionCard.scss";

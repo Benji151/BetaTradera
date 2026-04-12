@@ -24,7 +24,7 @@ export interface Auction {
   currentPrice: number;
   sellerId: string;
   sellerName: string;
-  endTime: string;
+  endTime: Date;
   bids: Bid[];
   status: 'active' | 'ended';
 }

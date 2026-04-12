@@ -2,36 +2,63 @@ import type { Auction } from "../types/interface";
 import { formatTimeLeft } from "../utils/timeLeft";
 
 export const buildAuctionList = (auctions: Auction[]) => {
-  const container = document.getElementById("auction-list-cards-container");
-  if (!container) return;
+  const auctionslistContainer = document.getElementById("auction-list-cards-container");
+    if (!auctionslistContainer) return;
+
+  const auctionlistContainerdescription = document.createElement("p");
+  auctionlistContainerdescription.className = "auction-list-container-description";
+  auctionlistContainerdescription.textContent = "Explore our latest auctions and place your bids!";
+
+  const createAuctionBtn = document.createElement("button");
+  createAuctionBtn.textContent = "Create Auction";
+  createAuctionBtn.className = "create-auction-btn";
+
+   const auctionCardsContainer = document.createElement("div");
+  auctionCardsContainer.className = "auction-cards-container";
+
+    auctionslistContainer.append(auctionlistContainerdescription, createAuctionBtn, auctionCardsContainer);
+
+
     if (auctions.length === 0) {
-      container.innerHTML = "<p>No auctions available.</p>";
+      auctionslistContainer.innerHTML = "<p>No auctions available.</p>";
       return;
     }
+    auctions.forEach((auction) => {
+     const auctionsCardElement = document.createElement("div");
+      auctionsCardElement.className = "auction-card";
+      auctionsCardElement.setAttribute("data-id", auction.id);
 
-  container.innerHTML = auctions
-    .map((a) => {
-      const isOpen = a.status === "active";
+      const cardHeaderSection = document.createElement("div");
+      cardHeaderSection.className = "auction-card-header";
+      const cardTitle = document.createElement("h3");
+      cardTitle.textContent = auction.title;
 
-      return `
-        <div class="auction-card" data-id="${a.id}">
-          <div class="card-top">
-            <h3>${a.title}</h3>
-            <span class="badge ${isOpen ? "live" : "ended"}">
-              ${isOpen ? "LIVE" : "SLUT"}
-            </span>
-          </div>
+      const auctionseller = document.createElement("span");
+      auctionseller.className = "auction-card-seller";
+      auctionseller.textContent = `Seller: ${auction.sellerName}`;
 
-          <p>${a.description}</p>
+      cardHeaderSection.append(cardTitle, auctionseller);
 
-          <div class="card-bottom">
-            <span class="price">${a.currentPrice} kr</span>
-            <span class="time">${formatTimeLeft(new Date(a.endTime))}</span>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
 
-    
-};
+      const auctionsCardDescription = document.createElement("p");
+      auctionsCardDescription.className = "auction-card-description";
+      auctionsCardDescription.textContent = auction.description;
+
+      const auctionCardFooter = document.createElement("div");
+      auctionCardFooter.className = "auction-card-footer";
+
+      const auctionCardPrice = document.createElement("span");
+      auctionCardPrice.className = "auction-card-price";
+      auctionCardPrice.textContent = `Current Price: ${auction.currentPrice}`;
+
+      const auctionCardTimeLeft = document.createElement("span");
+      auctionCardTimeLeft.className = "auction-card-time-left";
+      auctionCardTimeLeft.textContent =  `Time Left: ${formatTimeLeft(auction.endTime)}`;
+
+
+
+         auctionCardFooter.append(auctionCardPrice, auctionCardTimeLeft);
+    auctionsCardElement.append(cardHeaderSection, auctionsCardDescription, auctionCardFooter); 
+    auctionCardsContainer.appendChild(auctionsCardElement);
+    });
+}

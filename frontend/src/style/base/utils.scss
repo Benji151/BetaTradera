@@ -1,5 +1,5 @@
-@import 'variables';
-@import 'mixins';
+@use 'variables' as *;
+@use 'mixins' as *;
 
 // Knappar
 .btn-primary {
@@ -35,6 +35,7 @@ textarea {
   margin-bottom: $space-base;
   cursor: pointer;
   border-left: $border-width-thick solid transparent;
+  box-shadow: $shadow-xl;
   
   &.open {
     border-left-color: $color-secondary;

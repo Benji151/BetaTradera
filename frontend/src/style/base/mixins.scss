@@ -1,4 +1,4 @@
-@import 'variables';
+@use 'variables' as *;
 
 // Centrera något (flexbox)
 @mixin flex-center {
@@ -15,7 +15,7 @@
 
 // Kort-stil (återanvänds för alla kort)
 @mixin card {
-  background: $color-white;
+  background: $color-gray-500;
   border-radius: $border-radius-base;
   box-shadow: $shadow-base;
   padding: $space-lg;
