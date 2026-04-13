@@ -20,5 +20,8 @@ document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
   });
 
   if (response.status === 200) {
+    const data = await response.json();
+    sessionStorage.setItem("me", data.name);
+    location.href = "/"; // Redirect to homepage
   }
 });
