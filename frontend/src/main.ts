@@ -11,13 +11,40 @@ import type { Bid } from "./models/Bid";
 
 const mainFunction = () => {
   buildHeader();
-  buildAuctionList(AUCTION_CARDS);
-  buildAuctionDetail(AUCTION_CARDS[0]);
+  document.getElementById("auction-detail-container")!.style.display = "none";
+  buildAuctionList(AUCTION_CARDS, (auction) => {
+    document.getElementById("auction-list-cards-container")!.style.display = "none";
+    document.getElementById("auction-detail-container")!.style.display = "block";
+    buildAuctionDetail(auction);
+  });
 };
 
 mainFunction();
 
 const socket = io("http://localhost:3000");
+
+// Fetch real auctions from the server
+socket.on("connect", () => {
+  console.log("Connected to server, fetching auctions...");
+  socket.emit("getAuctions");
+});
+
+// When auctions are received from server, update the list
+socket.on("auctionsList", (auctions) => {
+  console.log("Received auctions from server:", auctions);
+  if (auctions && auctions.length > 0) {
+    // Clear the container and rebuild with real auctions
+    const container = document.getElementById("auction-list-cards-container");
+    if (container) {
+      container.innerHTML = "";
+      buildAuctionList(auctions, (auction) => {
+        document.getElementById("auction-list-cards-container")!.style.display = "none";
+        document.getElementById("auction-detail-container")!.style.display = "block";
+        buildAuctionDetail(auction);
+      });
+    }
+  }
+});
 
 const joinBtn = document.getElementById("joinAuctionBtn");
 const leaveBtn = document.getElementById("leaveAuctionBtn");
@@ -72,7 +99,9 @@ socket.on("auctionData", (auction) => {
 });
 
 socket.on("bidUpdated", (newBid) => {
-  console.log("Bid accepted:", newBid);
+  console.log("Bid accepted - Full event data:", newBid);
+  console.log("Bid amount:", newBid.amount, "Type:", typeof newBid.amount);
+  console.log("Bid userId:", newBid.userId);
 });
 
 socket.on("bidRejected", (reason) => {

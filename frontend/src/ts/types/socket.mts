@@ -1,4 +1,4 @@
-import type { AuctionDTO } from "../../models/auctionDTO";
+import type { AuctionDTO } from "../../models/AuctionDTO";
 import type {
   JoinAuctionData,
   LeaveAuctionData,
@@ -12,10 +12,12 @@ export interface ServerToClientEvents {
   }) => void;
   bidRejected: (reason: string) => void;
   auctionData: (auction: AuctionDTO) => void;
+  auctionsList: (auctions: AuctionDTO[]) => void;
   error: (data: { message: string }) => void;
 }
 
 export interface ClientToServerEvents {
+  getAuctions: () => void;
   newBid: (data: {
     auctionId: string;
     bid: { userId: string; amount: number };

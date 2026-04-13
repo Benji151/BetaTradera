@@ -12,6 +12,16 @@ export const buildAuctionDetail = (auction: auctionInterface) => {
 
     socket.emit("joinAuction", { auctionId: auction.id });
 
+    const backBtn = document.createElement("button");
+    backBtn.textContent = "← Back to Auctions";
+    backBtn.className = "auction-detail-back-btn";
+    backBtn.addEventListener("click", () => {
+      document.getElementById("auction-detail-container")!.style.display = "none";
+      document.getElementById("auction-list-cards-container")!.style.display = "block";
+      socket.emit("leaveAuction", { auctionId: auction.id });
+    });
+    auctionDetailContainer.appendChild(backBtn);
+
     const detailHeader = document.createElement("div");
     detailHeader.className = "auction-detail-header";
     const detailTitle = document.createElement("h2");
@@ -46,6 +56,8 @@ export const buildAuctionDetail = (auction: auctionInterface) => {
 
     const bidInput= document.createElement("input")
     bidInput.type="number";
+    bidInput.id="auctionDetailBidInput";
+    bidInput.name="bidAmount";
     bidInput.placeholder="Minimum bid: " + (auction.currentPrice + 1);
     bidInput.className="auction-detail-bid-input";
 
@@ -53,19 +65,20 @@ export const buildAuctionDetail = (auction: auctionInterface) => {
     bidBtn.textContent="place bid";
     bidBtn.className="auction-detail-bid-btn";
 
+    bidSection.append(bidInput, bidBtn);
+
     bidBtn.addEventListener("click",()=>{
         const BidAumont=Number(bidInput.value);
         if(!BidAumont || BidAumont <= auction.currentPrice){
             alert("Please enter a valid bid amount higher than the current price.");
             return;
         }
+        console.log("Emitting newBid:", { auctionId: auction.id, bid: { userId: "Current User", amount: BidAumont } });
         socket.emit("newBid",{
             auctionId: auction.id,
             bid: { userId: "Current User", amount: BidAumont }
         })
         bidInput.value="";
-
-        bidSection.append(bidInput,bidBtn);
     });
 
     const bidHistorysection=document.createElement("div");
@@ -76,6 +89,7 @@ export const buildAuctionDetail = (auction: auctionInterface) => {
 
     if(auction.bids.length===0){
         const noBidsMessage=document.createElement("p");
+        noBidsMessage.className="no-bids-message";
         noBidsMessage.textContent="No bids yet.";
         bidHistorysection.appendChild(noBidsMessage);
     }
@@ -94,28 +108,37 @@ export const buildAuctionDetail = (auction: auctionInterface) => {
             bidHistorysection.appendChild(bidRow);
         }
         );
+    }
 
-          socket.off("bidUpdated");
+    socket.off("bidUpdated");
 
-        socket.on("bidUpdated",(newBid)=>{
-            auction.currentPrice=newBid.amount;
-            detailprice.textContent=`Current Price: ${auction.currentPrice}`;
-            const updatedBidRow=document.createElement("div");
-            updatedBidRow.className="auction-detail-updated-bid-row";
-            const updatedBidderName=document.createElement("span");
-            updatedBidderName.textContent=newBid.userId;
-                 const updatedBidderAmount=document.createElement("span");
-            updatedBidderAmount.textContent=`$${newBid.amount}`;
+    socket.on("bidUpdated",(newBid)=>{
+        console.log("Bid updated received:", newBid);
+        auction.currentPrice=newBid.amount;
+        detailprice.textContent=`Current Price: ${auction.currentPrice}`;
+        
+        // Remove "No bids yet" message if it exists
+        const noBidsMsg = bidHistorysection.querySelector(".no-bids-message");
+        if (noBidsMsg) {
+            noBidsMsg.remove();
+        }
 
-            updatedBidRow.append(updatedBidderName,updatedBidderAmount);
-            bidHistorysection.insertBefore(updatedBidRow,bidHistorysection.children[1]);
-        });
+        const updatedBidRow=document.createElement("div");
+        updatedBidRow.className="auction-detail-bid-row";
+        const updatedBidderName=document.createElement("span");
+        updatedBidderName.className="auction-detail-bidder-name";
+        updatedBidderName.textContent=newBid.userId;
+        const updatedBidderAmount=document.createElement("span");
+        updatedBidderAmount.className="auction-detail-bid-amount";
+        updatedBidderAmount.textContent=`$${newBid.amount}`;
 
-        auctionDetailContainer.append( detailHeader,detailInfo,bidSection, bidHistorysection);
+        updatedBidRow.append(updatedBidderName,updatedBidderAmount);
+        bidHistorysection.insertBefore(updatedBidRow,bidHistorysection.children[1]);
+        console.log("New bid added to history");
+    });
 
-    };
-
-    };
+    auctionDetailContainer.append(detailHeader, detailInfo, bidSection, bidHistorysection);
+}
 
 
 

@@ -18,7 +18,7 @@ const auctionSchema = new Schema({
 
                 createdBy:{ type: String, required: true},
 
-                    status:{ type: String, required: true, enum: ['active', 'ended']},
+                    status:{ type: String, required: true, enum: ['active', 'ended'], default: 'active'},
 
                     bids:[bidSchema],
 

@@ -1,7 +1,7 @@
 import type {auctionInterface } from "../types/interface";
 import { formatTimeLeft } from "../utils/timeLeft";
 
-export const buildAuctionList = (auctions: auctionInterface[]) => {
+export const buildAuctionList = (auctions: auctionInterface[], onAuctionSelect?: (auction: auctionInterface) => void) => {
   const auctionslistContainer = document.getElementById("auction-list-cards-container");
     if (!auctionslistContainer) return;
 
@@ -63,7 +63,11 @@ export const buildAuctionList = (auctions: auctionInterface[]) => {
     auctionsCardElement.append(cardHeaderSection, auctionsCardDescription, auctionCardFooter); 
     auctionCardsContainer.appendChild(auctionsCardElement);
 
-
+    if (onAuctionSelect) {
+      auctionsCardElement.addEventListener("click", () => {
+        onAuctionSelect(auction);
+      });
+    }
     
     });
 }

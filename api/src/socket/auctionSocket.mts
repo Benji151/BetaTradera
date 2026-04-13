@@ -1,5 +1,5 @@
 import { Server, Socket } from "socket.io";
-import { getAuctionById } from "../controllers/auctionController.mjs";
+import { getAuctionById, getAllAuctions } from "../controllers/auctionController.mjs";
 import { Auction } from "../models/AuctionSchema.mjs";
 import type {
   ClientToServerEvents,
@@ -15,6 +15,16 @@ export const registerAuctionSocketHandlers = (
   io: Server<ClientToServerEvents, ServerToClientEvents>,
   socket: Socket<ClientToServerEvents, ServerToClientEvents>,
 ) => {
+  // Get all auctions
+  socket.on("getAuctions", async () => {
+    try {
+      const auctions = await getAllAuctions();
+      socket.emit("auctionsList", auctions);
+    } catch (error) {
+      socket.emit("error", { message: "Failed to fetch auctions" });
+    }
+  });
+
   // Join an auction room
   socket.on("joinAuction", async (data: JoinAuctionData) => {
     const { auctionId } = data;
