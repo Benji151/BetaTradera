@@ -1,7 +1,7 @@
-import type { Auction } from "../types/interface";
+import type {auctionInterface } from "../types/interface";
 import { formatTimeLeft } from "../utils/timeLeft";
 
-export const buildAuctionList = (auctions: Auction[]) => {
+export const buildAuctionList = (auctions: auctionInterface[]) => {
   const auctionslistContainer = document.getElementById("auction-list-cards-container");
     if (!auctionslistContainer) return;
 
@@ -23,7 +23,9 @@ export const buildAuctionList = (auctions: Auction[]) => {
       auctionslistContainer.innerHTML = "<p>No auctions available.</p>";
       return;
     }
+    
     auctions.forEach((auction) => {
+
      const auctionsCardElement = document.createElement("div");
       auctionsCardElement.className = "auction-card";
       auctionsCardElement.setAttribute("data-id", auction.id);
@@ -35,7 +37,7 @@ export const buildAuctionList = (auctions: Auction[]) => {
 
       const auctionseller = document.createElement("span");
       auctionseller.className = "auction-card-seller";
-      auctionseller.textContent = `Seller: ${auction.sellerName}`;
+      auctionseller.textContent = `Seller: ${auction.createdBy}`;
 
       cardHeaderSection.append(cardTitle, auctionseller);
 
@@ -53,12 +55,15 @@ export const buildAuctionList = (auctions: Auction[]) => {
 
       const auctionCardTimeLeft = document.createElement("span");
       auctionCardTimeLeft.className = "auction-card-time-left";
-      auctionCardTimeLeft.textContent =  `Time Left: ${formatTimeLeft(auction.endTime)}`;
+      auctionCardTimeLeft.textContent =  `Time Left: ${formatTimeLeft(auction.endsAt)}`;
 
 
 
          auctionCardFooter.append(auctionCardPrice, auctionCardTimeLeft);
     auctionsCardElement.append(cardHeaderSection, auctionsCardDescription, auctionCardFooter); 
     auctionCardsContainer.appendChild(auctionsCardElement);
+
+
+    
     });
 }

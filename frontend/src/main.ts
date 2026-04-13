@@ -2,14 +2,17 @@ import "./style/main.scss";
 
 import { AUCTION_CARDS } from "./ts/data/allContent";
 
+
 import { buildHeader } from "./ts/components/header";
 import { buildAuctionList } from "./ts/components/auctionCard";
+import {buildAuctionDetail} from "./ts/components/auctionDetail";
 import { io } from "socket.io-client";
 import type { Bid } from "./models/Bid";
 
 const mainFunction = () => {
   buildHeader();
   buildAuctionList(AUCTION_CARDS);
+  buildAuctionDetail(AUCTION_CARDS[0]);
 };
 
 mainFunction();

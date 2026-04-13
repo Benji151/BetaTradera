@@ -1,0 +1,77 @@
+@use '../base/variables' as *;
+@use '../base/mixins.scss' as *;
+
+#auction-detail-container{
+    max-width: 700px;
+    padding: $space-2xl;
+    margin: 0 auto;
+}
+.auction-detail-header{
+    display: flex;
+    align-items: center;
+    gap: $space-lg;
+    flex-wrap: wrap;
+    margin-bottom: $space-lg;
+
+}
+
+.auction-detail-seller{
+    font-size: $font-size-base;
+    color: $color-gray-700;
+}
+.auction-detail-status{
+    font-size: $font-size-base;
+    font-weight: $font-medium;
+    padding: $space-md;
+    border-radius: $border-radius-circle;
+    margin-left: auto;
+    
+}
+
+.auction-detail-info{
+    display: flex;
+    align-items: center;
+}
+.auction-detail-description{
+      font-size: $font-size-base;
+    color: $color-gray-700;
+    margin-bottom: $space-md;
+}
+
+.auction-detail-price{
+    font-size: $font-size-md;
+    color: $color-black;
+    margin-bottom: $space-2xl;
+
+}
+.auction-detail-time-left{
+    font-size: $font-size-md;
+    color:$color-gray-500;
+    margin-bottom: $space-2xl;
+}
+
+.auction-detail-bid-section{
+    display: flex;
+    gap: $space-sm;
+    margin-bottom: $space-2xl;
+}
+
+.auction-detail-bid-input{
+    flex: 1;
+}
+
+.auction-detail-bid-btn{
+    @include button-primary;
+}
+.auction-detail-bid-history{
+    display: flex;
+    justify-content: space-between;
+    padding: $space-md;
+    border: 1px solid $color-gray-700;
+
+    h3{
+        font-size: $font-size-base;
+        color: $color-gray-800;
+    }
+
+}
