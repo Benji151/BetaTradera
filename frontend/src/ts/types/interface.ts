@@ -1,3 +1,4 @@
+import type { BidDTO } from "../../models/BidDTO";
 
 
 export interface User {
@@ -15,16 +16,14 @@ export interface Bid {
   timestamp: string;
 }
 
-export interface Auction {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl: string;
-  startingPrice: number;
-  currentPrice: number;
-  sellerId: string;
-  sellerName: string;
-  endTime: Date;
-  bids: Bid[];
-  status: 'active' | 'ended';
+export interface auctionInterface {
+   id: string;
+    title: string;
+    description: string;
+    startingPrice: number;
+    currentPrice: number;
+    endsAt: Date;
+    createdBy: string;
+    status: 'active' | 'ended';
+    bids: BidDTO[];
 }

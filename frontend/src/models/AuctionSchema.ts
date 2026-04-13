@@ -1,6 +1,6 @@
 import { Schema, model, type InferSchemaType } from "mongoose";
 import { bidSchema } from "./BidSchema";
-import type { AuctionDTO } from "./auctionDTO";
+import type { AuctionDTO } from "./AuctionDTO";
 
 const auctionSchema = new Schema({
   title: { type: String, required: true },
@@ -14,6 +14,8 @@ const auctionSchema = new Schema({
   endsAt: { type: Date, required: true },
 
   createdBy: { type: String, required: true },
+
+  status: { type: String, enum: ["active", "ended"], default: "active" },
 
   bids: [bidSchema],
 });
@@ -31,7 +33,8 @@ export const convertDbAuctionToDTO = (dbAuction: AuctionFromDb): AuctionDTO => {
     currentPrice: dbAuction.currentPrice,
     endsAt: dbAuction.endsAt,
     createdBy: dbAuction.createdBy,
-    bids: dbAuction.bids.map((bid) => ({
+    status: dbAuction.status,
+    bids: dbAuction.bids.toObject().map((bid: { userId: string; amount: number; createdAt: Date }) => ({
       userId: bid.userId,
       amount: bid.amount,
       createdAt: bid.createdAt,
