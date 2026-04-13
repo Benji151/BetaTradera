@@ -2,10 +2,9 @@ import "./style/main.scss";
 
 import { AUCTION_CARDS } from "./ts/data/allContent";
 
-
 import { buildHeader } from "./ts/components/header";
 import { buildAuctionList } from "./ts/components/auctionCard";
-import {buildAuctionDetail} from "./ts/components/auctionDetail";
+import { buildAuctionDetail } from "./ts/components/auctionDetail";
 import { io } from "socket.io-client";
 import type { Bid } from "./models/Bid";
 
@@ -13,8 +12,10 @@ const mainFunction = () => {
   buildHeader();
   document.getElementById("auction-detail-container")!.style.display = "none";
   buildAuctionList(AUCTION_CARDS, (auction) => {
-    document.getElementById("auction-list-cards-container")!.style.display = "none";
-    document.getElementById("auction-detail-container")!.style.display = "block";
+    document.getElementById("auction-list-cards-container")!.style.display =
+      "none";
+    document.getElementById("auction-detail-container")!.style.display =
+      "block";
     buildAuctionDetail(auction);
   });
 };
@@ -30,17 +31,17 @@ socket.on("connect", () => {
   socket.emit("getAuctions");
 });
 
-
 socket.on("auctionsList", (auctions) => {
   console.log("Received auctions from server:", auctions);
   if (auctions && auctions.length > 0) {
-
     const container = document.getElementById("auction-list-cards-container");
     if (container) {
       container.innerHTML = "";
       buildAuctionList(auctions, (auction) => {
-        document.getElementById("auction-list-cards-container")!.style.display = "none";
-        document.getElementById("auction-detail-container")!.style.display = "block";
+        document.getElementById("auction-list-cards-container")!.style.display =
+          "none";
+        document.getElementById("auction-detail-container")!.style.display =
+          "block";
         buildAuctionDetail(auction);
       });
     }
