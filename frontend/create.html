@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+  </head>
+  <body>
+    <div id="app">
+      <form id="createAuctionForm">
+        <input type="text" id="auctionTitle" placeholder="Title" required />
+        <textarea
+          id="auctionDescription"
+          placeholder="Description"
+          required
+        ></textarea>
+        <input
+          type="number"
+          id="auctionStartingPrice"
+          placeholder="Starting price"
+          required
+        />
+        <input type="datetime-local" id="auctionEndsAt" required />
+
+        <button id="createAuctionBtn">Create Auction</button>
+      </form>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

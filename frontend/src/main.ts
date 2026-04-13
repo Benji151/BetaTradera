@@ -16,6 +16,8 @@ mainFunction();
 
 const socket = io("http://localhost:3000");
 
+//Join auction och leave auction
+
 const joinBtn = document.getElementById("joinAuctionBtn");
 const leaveBtn = document.getElementById("leaveAuctionBtn");
 const auctionIdInput = document.getElementById("auctionId") as HTMLInputElement;
@@ -64,10 +66,12 @@ document.getElementById("bidBtn")?.addEventListener("click", (e) => {
 // const auctionId = "69d76c6050fda465cc927946";
 //
 
+//JoinAuction
 socket.on("auctionData", (auction) => {
   console.log("Received auction data: ", auction);
 });
 
+//Bids
 socket.on("bidUpdated", (newBid) => {
   console.log("Bid accepted:", newBid);
 });
@@ -79,3 +83,58 @@ socket.on("bidRejected", (reason) => {
 socket.on("error", (error) => {
   console.error("Socket error: ", error.message);
 });
+
+// Skapa auction
+
+const titleInput = document.getElementById("auctionTitle") as HTMLInputElement;
+const descriptionInput = document.getElementById(
+  "auctionDescription",
+) as HTMLTextAreaElement;
+const priceInput = document.getElementById(
+  "auctionStartingPrice",
+) as HTMLInputElement;
+const endsAtInput = document.getElementById(
+  "auctionEndsAt",
+) as HTMLInputElement;
+
+document
+  .getElementById("createAuctionBtn")
+  ?.addEventListener("click", async (e) => {
+    e.preventDefault();
+
+    const title = titleInput.value.trim();
+    const description = descriptionInput.value.trim();
+    const startingPrice = Number(priceInput.value);
+    const endsAt = endsAtInput.value;
+
+    if (!title || !description || !startingPrice || !endsAt) {
+      console.error("Missing auction data");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:3000/auctions", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title,
+          description,
+          startingPrice,
+          endsAt,
+        }),
+      });
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("Create auction failed:", errorData);
+        return;
+      }
+
+      const createdAuction = await response.json();
+      console.log("Auction created:", createdAuction);
+    } catch (error) {
+      console.error("Network error creating auction:", error);
+    }
+  });

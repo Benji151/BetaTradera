@@ -35,7 +35,7 @@ loginRouter.post("/", async (req, res) => {
       expires,
     });
 
-    res.status(200).json({ name: loggedInUser.name });
+    res.status(200).json({ name: loggedInUser.username });
   } catch (error: any) {
     console.error(error);
     res.status(500).json({ error: error.message });

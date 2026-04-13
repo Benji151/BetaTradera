@@ -3,7 +3,7 @@ import {
   getAllAuctions,
   getAuctionById,
 } from "../controllers/auctionController.mjs";
-import { authMiddleware } from "../middleware/auth.mts";
+import { authMiddleware } from "../middleware/auth.mjs";
 
 export const auctionRouter = express.Router();
 
