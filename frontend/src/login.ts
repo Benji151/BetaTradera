@@ -1,4 +1,4 @@
-import "./style.css";
+import "./style/main.scss";
 
 document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
