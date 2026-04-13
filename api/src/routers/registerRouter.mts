@@ -5,9 +5,9 @@ import { ConvertDbUserToDTO } from "../models/userSchema.mjs";
 export const registerRouter = express.Router();
 
 registerRouter.post("/", async (req, res) => {
-  const { name, email, password } = req.body;
+  const { username, email, password } = req.body;
 
-  if (!name) {
+  if (!username) {
     return res.status(400).json({ message: "Missing name" });
   }
 
@@ -20,7 +20,7 @@ registerRouter.post("/", async (req, res) => {
   }
 
   try {
-    const createdUser = await createUser({ name, email, password });
+    const createdUser = await createUser({ username, email, password });
 
     const dto = ConvertDbUserToDTO(createdUser);
 

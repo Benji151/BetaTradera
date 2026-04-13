@@ -14,6 +14,7 @@ import type {
   ServerToClientEvents,
 } from "./types/socket.mjs";
 import { auctionRouter } from "./routers/auctionRoutes.mjs";
+import type { AuctionChat } from "./models/auctionChat.mjs";
 
 dotenv.config();
 
@@ -35,9 +36,14 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
   },
 });
 
+// const auctions = ["Lampor", "Glas", "Skor"];
+// const auctionChat: AuctionChat[] = [];
+
 io.on("connection", (socket) => {
   registerAuctionSocketHandlers(io, socket);
   console.log("A new user connected");
+
+  // socket.on("newBid", (theBid: Bid)
 
   socket.on("disconnect", () => {
     console.log("A user disconnected");
@@ -47,7 +53,6 @@ io.on("connection", (socket) => {
 const port = process.env.PORT || 3000;
 const dbUrl = process.env.MONGO_URL;
 
-//Jag har testat med min mongo länk, kommer ta bort den vid merge. Men rätt mongo url måste in i env filen.
 if (!dbUrl) throw Error("You are missing Mongo Url");
 
 app.use(json());
