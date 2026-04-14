@@ -73,7 +73,18 @@ document.getElementById("bidBtn")?.addEventListener("click", async (e) => {
   const auctionId = auctionIdInput.value.trim();
   const amount = Number(bidInput.value);
 
-  if (!auctionId || !loggedInUser || !amount) return;
+  if (!auctionId) {
+    alert("Enter auction ID");
+    return;
+  }
+  if (!loggedInUser) {
+    alert("You must be logged in to bid");
+    return;
+  }
+  if (!amount) {
+    alert("Enter a bid amount");
+    return;
+  }
 
   const response = await fetch(`http://localhost:3000/auctions/${auctionId}`, {
     credentials: "include",
