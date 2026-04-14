@@ -7,7 +7,10 @@ import type { Bid } from "./models/Bid";
 import type { AuctionDTO } from "./models/AuctionDTO";
 
 import type { UserDTO } from "./models/userDTO";
-let currentUser: UserDTO = {username: "guest", email: "guest@example.com"}; // Placeholder user, replace with actual user data after login
+const storedUser = sessionStorage.getItem("me");
+let currentUser: UserDTO = storedUser
+  ? { username: storedUser, email: "" }
+  : { username: "", email: "guest@example.com" };
 
 buildHeader();
 document.getElementById("auction-detail-container")!.style.display = "none";
