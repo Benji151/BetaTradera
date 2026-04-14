@@ -65,8 +65,19 @@
     .auction-card-time-left{
         font-size: $font-size-sm;
         color: $color-primary-light;
-        background-color: $color-gray-600;
         padding: $space-xs $space-sm;
         border-radius: $border-radius-circle;
+
+            &.time-active {
+                background-color: greenyellow;
+                color: $color-black;
+                font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+            }
+            &.time-ended {
+                background-color: red;
+                color: $color-black;
+                font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+            }
+
     }
 }

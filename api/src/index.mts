@@ -14,15 +14,17 @@ import type {
   ServerToClientEvents,
 } from "./types/socket.mjs";
 import { auctionRouter } from "./routers/auctionRoutes.mjs";
-import type { AuctionChat } from "./models/auctionChat.mjs";
+//import type { AuctionChat } from "./models/auctionChat.mjs";
 
 dotenv.config();
 
 const app = express();
 
+const allowedOrigins = ["http://localhost:5173", "http://localhost:5174"];
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
@@ -31,7 +33,7 @@ const server = createServer(app);
 
 const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
   cors: {
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true,
   },
 });
@@ -79,7 +81,7 @@ app.get("/", (req, res) => {
 server.listen(port, async () => {
   try {
     await mongoose.connect(dbUrl);
-    console.log("Api is running");
+    console.log("Api is running on port " + port);
   } catch (error) {
     console.error(error);
   }

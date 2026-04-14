@@ -1,33 +1,18 @@
 import "./style/main.scss";
-
-import { AUCTION_CARDS } from "./ts/data/allContent";
-
 import { buildHeader } from "./ts/components/header";
 import { buildAuctionList } from "./ts/components/auctionCard";
 import { buildAuctionDetail } from "./ts/components/auctionDetail";
 import { io } from "socket.io-client";
 import type { Bid } from "./models/Bid";
+import type { AuctionDTO } from "./models/AuctionDTO";
 
-const mainFunction = () => {
-  buildHeader();
+import type { UserDTO } from "./models/userDTO";
+let currentUser: UserDTO = {username: "guest", email: "guest@example.com"}; // Placeholder user, replace with actual user data after login
 
-  const detailContainer = document.getElementById("auction-detail-container");
-  if (detailContainer) {
-    detailContainer.style.display = "none";
-    //Ersatte detta document.getElementById("auction-detail-container")!.style.display = "none"; för att annars funkade inte create
-  }
-  buildAuctionList(AUCTION_CARDS, (auction) => {
-    document.getElementById("auction-list-cards-container")!.style.display =
-      "none";
-    document.getElementById("auction-detail-container")!.style.display =
-      "block";
-    buildAuctionDetail(auction);
-  });
-};
+buildHeader();
+document.getElementById("auction-detail-container")!.style.display = "none";
 
-mainFunction();
-
-const socket = io("http://localhost:3000");
+export const socket = io("http://localhost:3000");
 
 //Join auction och leave auction
 
@@ -36,22 +21,24 @@ socket.on("connect", () => {
   socket.emit("getAuctions");
 });
 
-socket.on("auctionsList", (auctions) => {
+socket.on("auctionsList", (auctions: AuctionDTO[]) => {
   console.log("Received auctions from server:", auctions);
-  if (auctions && auctions.length > 0) {
-    const container = document.getElementById("auction-list-cards-container");
-    if (container) {
-      container.innerHTML = "";
-      buildAuctionList(auctions, (auction) => {
-        document.getElementById("auction-list-cards-container")!.style.display =
-          "none";
-        document.getElementById("auction-detail-container")!.style.display =
-          "block";
-        buildAuctionDetail(auction);
-      });
-    }
+  
+  const container = document.getElementById("auction-list-cards-container");
+  if (!container) return;
+  container.innerHTML = "";
+
+  if (!auctions || auctions.length === 0) {
+    container.innerHTML = "<p>Inga auktioner ännu. Skapa den första!</p>";
+    return;
   }
+  buildAuctionList(auctions, currentUser, (selectedAuction) => {
+  document.getElementById("auction-list-cards-container")!.style.display = "none";
+  document.getElementById("auction-detail-container")!.style.display = "block";
+  buildAuctionDetail(selectedAuction);
 });
+});
+
 
 const joinBtn = document.getElementById("joinAuctionBtn");
 const leaveBtn = document.getElementById("leaveAuctionBtn");

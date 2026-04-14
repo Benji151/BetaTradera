@@ -5,6 +5,8 @@
     max-width: 700px;
     padding: $space-2xl;
     margin: 0 auto;
+    background-color: $color-gray-200;
+
 }
 .auction-detail-header{
     display: flex;
@@ -19,18 +21,13 @@
     font-size: $font-size-base;
     color: $color-gray-700;
 }
-.auction-detail-status{
-    font-size: $font-size-base;
-    font-weight: $font-medium;
-    padding: $space-md;
-    border-radius: $border-radius-circle;
-    margin-left: auto;
-    
-}
+
 
 .auction-detail-info{
     display: flex;
-    align-items: center;
+    justify-content: space-between;
+    
+
 }
 .auction-detail-description{
       font-size: $font-size-base;
@@ -46,8 +43,18 @@
 }
 .auction-detail-time-left{
     font-size: $font-size-md;
-    color:$color-gray-500;
+    padding: $space-sm $space-md;
     margin-bottom: $space-2xl;
+    border-radius: $border-radius-circle;
+    
+ &.time-active {
+    background-color: greenyellow;
+    color: $color-black;
+}
+ &.time-ended {
+    background-color: red;
+    color: $color-white;
+}
 }
 
 .auction-detail-bid-section{
@@ -63,9 +70,12 @@
 .auction-detail-bid-btn{
     @include button-primary;
 }
+.auction-detail-back-btn{
+    @include button-primary
+}
 .auction-detail-bid-history{
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
     padding: $space-md;
     border: 1px solid $color-gray-700;
 
