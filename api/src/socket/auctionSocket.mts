@@ -18,9 +18,12 @@ export const registerAuctionSocketHandlers = (
   // Get all auctions
   socket.on("getAuctions", async () => {
     try {
+      console.log("getAuctions event received");
       const auctions = await getAllAuctions();
+      console.log(`Sending ${auctions.length} auctions to client`);
       socket.emit("auctionsList", auctions);
     } catch (error) {
+      console.error("Error in getAuctions:", error);
       socket.emit("error", { message: "Failed to fetch auctions" });
     }
   });
@@ -53,15 +56,19 @@ export const registerAuctionSocketHandlers = (
   // Handle new bids
   socket.on("newBid", async (data: NewBidData) => {
     const { auctionId, bid } = data;
+    console.log(`💰 New bid received: Auction ${auctionId}, Amount: ${bid.amount}, User: ${bid.userId}`);
     try {
       const auction = await Auction.findById(auctionId);
       if (!auction) {
+        console.log(`❌ Auction ${auctionId} not found`);
         return socket.emit("bidRejected", "Auction not found");
       }
       if (auction.endsAt < new Date()) {
+        console.log(`❌ Auction ${auctionId} has ended`);
         return socket.emit("bidRejected", "Auction has ended");
       }
       if (bid.amount <= auction.currentPrice) {
+        console.log(`❌ Bid ${bid.amount} is not higher than current price ${auction.currentPrice}`);
         return socket.emit(
           "bidRejected",
           "Bid amount must be higher than current price",
@@ -78,6 +85,7 @@ export const registerAuctionSocketHandlers = (
       auction.currentPrice = bid.amount;
       await auction.save();
 
+      console.log(`✅ Bid accepted and saved. Broadcasting to room ${auctionId}`);
       // Broadcast to the room (only members receive it)
       io.to(auctionId).emit("bidUpdated", newBid);
     } catch (error) {
