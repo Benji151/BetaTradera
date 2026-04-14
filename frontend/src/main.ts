@@ -13,7 +13,12 @@ let currentUser: UserDTO = storedUser
   : { username: "", email: "guest@example.com" };
 
 buildHeader();
-document.getElementById("auction-detail-container")!.style.display = "none";
+const auctionDetailContainer = document.getElementById(
+  "auction-detail-container",
+);
+if (auctionDetailContainer) {
+  auctionDetailContainer.style.display = "none";
+}
 
 export const socket = io("http://localhost:3000");
 
@@ -26,7 +31,7 @@ socket.on("connect", () => {
 
 socket.on("auctionsList", (auctions: AuctionDTO[]) => {
   console.log("Received auctions from server:", auctions);
-  
+
   const container = document.getElementById("auction-list-cards-container");
   if (!container) return;
   container.innerHTML = "";
@@ -36,12 +41,13 @@ socket.on("auctionsList", (auctions: AuctionDTO[]) => {
     return;
   }
   buildAuctionList(auctions, currentUser, (selectedAuction) => {
-  document.getElementById("auction-list-cards-container")!.style.display = "none";
-  document.getElementById("auction-detail-container")!.style.display = "block";
-  buildAuctionDetail(selectedAuction);
+    document.getElementById("auction-list-cards-container")!.style.display =
+      "none";
+    document.getElementById("auction-detail-container")!.style.display =
+      "block";
+    buildAuctionDetail(selectedAuction);
+  });
 });
-});
-
 
 const joinBtn = document.getElementById("joinAuctionBtn");
 const leaveBtn = document.getElementById("leaveAuctionBtn");
