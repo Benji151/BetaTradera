@@ -10,7 +10,12 @@ import type { Bid } from "./models/Bid";
 
 const mainFunction = () => {
   buildHeader();
-  document.getElementById("auction-detail-container")!.style.display = "none";
+
+  const detailContainer = document.getElementById("auction-detail-container");
+  if (detailContainer) {
+    detailContainer.style.display = "none";
+    //Ersatte detta document.getElementById("auction-detail-container")!.style.display = "none"; för att annars funkade inte create
+  }
   buildAuctionList(AUCTION_CARDS, (auction) => {
     document.getElementById("auction-list-cards-container")!.style.display =
       "none";
@@ -25,7 +30,7 @@ mainFunction();
 const socket = io("http://localhost:3000");
 
 //Join auction och leave auction
-// Fetch real auctions from the server
+
 socket.on("connect", () => {
   console.log("Connected to server, fetching auctions...");
   socket.emit("getAuctions");
@@ -51,7 +56,6 @@ socket.on("auctionsList", (auctions) => {
 const joinBtn = document.getElementById("joinAuctionBtn");
 const leaveBtn = document.getElementById("leaveAuctionBtn");
 const auctionIdInput = document.getElementById("auctionId") as HTMLInputElement;
-const usernameInput = document.getElementById("username") as HTMLInputElement;
 const bidInput = document.getElementById("theBid") as HTMLInputElement;
 
 joinBtn?.addEventListener("click", (e) => {
@@ -70,53 +74,66 @@ leaveBtn?.addEventListener("click", (e) => {
   if (!auctionId) return;
 
   socket.emit("leaveAuction", { auctionId });
-  console.log("You left the auction with id: ", auctionId);
+  alert("You left the auction with id: " + auctionId);
 });
 
-document.getElementById("bidBtn")?.addEventListener("click", (e) => {
+document.getElementById("bidBtn")?.addEventListener("click", async (e) => {
   e.preventDefault();
 
   const auctionId = auctionIdInput.value.trim();
-  const userId = usernameInput.value.trim();
   const amount = Number(bidInput.value);
 
-  //För testning
-  console.log("Sending bid", { auctionId, userId, amount });
-  //
+  if (!auctionId || !loggedInUser || !amount) return;
 
-  if (!auctionId || !userId || !amount) return;
+  const response = await fetch(`http://localhost:3000/auctions/${auctionId}`, {
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    alert("Auction not found");
+    return;
+  }
+
+  const selectedAuction = await response.json();
+
+  if (selectedAuction.createdBy === loggedInUser) {
+    alert("You cannot bid on your own auction");
+    return;
+  }
 
   socket.emit("newBid", {
     auctionId,
-    bid: { userId, amount } as Bid,
+    bid: { userId: loggedInUser, amount } as Bid,
   });
 });
 
-//Test auction id:
-// const auctionId = "69d76c6050fda465cc927946";
-//
-
 //JoinAuction
 socket.on("auctionData", (auction) => {
-  console.log("Received auction data: ", auction);
+  alert("You joined auction with id: " + auction.id);
 });
 
 //Bids
 socket.on("bidUpdated", (newBid) => {
-  console.log("Bid accepted - Full event data:", newBid);
-  console.log("Bid amount:", newBid.amount, "Type:", typeof newBid.amount);
-  console.log("Bid userId:", newBid.userId);
+  alert(
+    `Bid accepted!
+User: ${newBid.userId}
+Amount: $${newBid.amount}
+Full data: ${JSON.stringify(newBid)}`,
+  );
 });
 
 socket.on("bidRejected", (reason) => {
-  console.error("Bid rejected:", reason);
+  alert("Bid rejected:" + reason);
 });
 
 socket.on("error", (error) => {
-  console.error("Socket error: ", error.message);
+  alert("Socket error: " + error.message);
 });
 
 // Skapa auction
+
+//Kolla om inloggad
+const loggedInUser = sessionStorage.getItem("me");
 
 const titleInput = document.getElementById("auctionTitle") as HTMLInputElement;
 const descriptionInput = document.getElementById(
@@ -134,14 +151,28 @@ document
   ?.addEventListener("click", async (e) => {
     e.preventDefault();
 
+    if (!loggedInUser) {
+      alert("You must be logged in to create an auction.");
+      window.location.href = "/login.html";
+      return;
+    }
+
     const title = titleInput.value.trim();
     const description = descriptionInput.value.trim();
     const startingPrice = Number(priceInput.value);
     const endsAt = endsAtInput.value;
 
-    if (!title || !description || !startingPrice || !endsAt) {
-      console.error("Missing auction data");
-      return;
+    if (!title) {
+      alert("Title is required");
+    }
+    if (!description) {
+      alert("Description is required");
+    }
+    if (!startingPrice) {
+      alert("Starting price is required");
+    }
+    if (!endsAt) {
+      alert("End date is required");
     }
 
     try {
@@ -160,13 +191,13 @@ document
       });
       if (!response.ok) {
         const errorData = await response.json();
-        console.error("Create auction failed:", errorData);
+        alert("Create auction failed:" + JSON.stringify(errorData));
         return;
       }
 
       const createdAuction = await response.json();
-      console.log("Auction created:", createdAuction);
+      alert("Auction created:" + JSON.stringify(createdAuction));
     } catch (error) {
-      console.error("Network error creating auction:", error);
+      alert("Network error creating auction:" + error);
     }
   });

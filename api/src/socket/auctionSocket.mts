@@ -1,5 +1,8 @@
 import { Server, Socket } from "socket.io";
-import { getAuctionById, getAllAuctions } from "../controllers/auctionController.mjs";
+import {
+  getAuctionById,
+  getAllAuctions,
+} from "../controllers/auctionController.mjs";
 import { Auction } from "../models/AuctionSchema.mjs";
 import type {
   ClientToServerEvents,
@@ -66,6 +69,9 @@ export const registerAuctionSocketHandlers = (
           "bidRejected",
           "Bid amount must be higher than current price",
         );
+      }
+      if (auction.createdBy === bid.userId) {
+        return socket.emit("bidRejected", "You cannot bid on your own auction");
       }
 
       // Add and save the bid
