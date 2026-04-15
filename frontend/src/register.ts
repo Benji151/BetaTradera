@@ -1,3 +1,5 @@
+import "./style/main.scss";
+
 document
   .getElementById("registerForm")
   ?.addEventListener("submit", async (e) => {
