@@ -45,7 +45,7 @@ socket.on("auctionsList", (auctions: AuctionDTO[]) => {
       "none";
     document.getElementById("auction-detail-container")!.style.display =
       "block";
-    buildAuctionDetail(selectedAuction);
+    buildAuctionDetail(selectedAuction, currentUser);
   });
 });
 

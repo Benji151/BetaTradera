@@ -23,6 +23,9 @@ export const buildAuctionList = (auctionList: AuctionDTO[], user: UserDTO, onAuc
   const createAuctionBtn = document.createElement("button");
   createAuctionBtn.textContent = "Create Auction";
   createAuctionBtn.className = "create-auction-btn";
+  createAuctionBtn.addEventListener("click", () => {
+    window.location.href = "/create.html";
+  });
 
    const auctionCardsContainer = document.createElement("div");
   auctionCardsContainer.className = "auction-cards-container";

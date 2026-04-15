@@ -2,8 +2,9 @@
 import { startCountdown } from "../utils/timeLeft";
 import { socket } from "../../main"; 
 import type { AuctionDTO } from "../../models/AuctionDTO";
+import type { UserDTO } from "../../models/userDTO";
 
-export const buildAuctionDetail = (auctionItem: AuctionDTO) => {
+export const buildAuctionDetail = (auctionItem: AuctionDTO, user: UserDTO) => {
     const auctionDetailContainer = document.getElementById("auction-detail-container");
     if (!auctionDetailContainer) return;
 
@@ -84,10 +85,10 @@ export const buildAuctionDetail = (auctionItem: AuctionDTO) => {
             alert("Please enter a valid bid amount higher than the current price.");
             return;
         }
-        console.log("Emitting newBid:", { auctionId: auctionItem.id, bid: { userId: "Current User", amount: BidAumont } });
+        console.log("Emitting newBid:", { auctionId: auctionItem.id, bid: { userId: user.username, amount: BidAumont } });
         socket.emit("newBid",{
             auctionId: auctionItem.id,
-            bid: { userId: "Current User", amount: BidAumont }
+            bid: { userId: user.username, amount: BidAumont }
         })
         bidInput.value="";
     });

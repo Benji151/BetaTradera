@@ -23,9 +23,16 @@ export const buildHeader = () => {
   const loginBtn = document.createElement("button");
   loginBtn.className = "header-btn";
   loginBtn.textContent = "Logga in";
+    loginBtn.addEventListener("click", () => {
+    window.location.href = "/login.html";
+  });
   const registerBtn = document.createElement("button");
   registerBtn.className = "header-btn";
   registerBtn.textContent = "Registrera";
+  registerBtn.addEventListener("click", () => {
+    window.location.href = "/register.html";
+  });
+
 
   headerBtnContainer.append(loginBtn, registerBtn);
   headerlogocontainer.append(headerLogo, headerTitle);
