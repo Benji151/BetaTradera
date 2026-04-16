@@ -11,3 +11,7 @@
   margin-right: 25%;
   margin-top: 25%;
 }
+
+#submitBTN {
+  @include button-primary;
+}

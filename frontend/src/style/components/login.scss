@@ -2,6 +2,13 @@
 @use "../base/utils.scss" as *;
 @use "../base/mixins.scss" as *;
 
+#header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background-color: $color-gray-400;
+}
+
 #loginForm {
   display: flex;
   flex-direction: column;
@@ -10,4 +17,7 @@
   margin-left: 25%;
   margin-right: 25%;
   margin-top: 25%;
+}
+#submitBTN {
+  @include button-primary;
 }
