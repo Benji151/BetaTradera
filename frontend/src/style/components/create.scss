@@ -1,0 +1,21 @@
+@use "../base/variables" as *;
+@use "../base/utils.scss" as *;
+@use "../base/mixins.scss" as *;
+
+#createAuctionHeader {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+#createAuctionForm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-left: 25%;
+  margin-right: 25%;
+  margin-top: 25%;
+}
+#createAuctionBtn {
+  @include button-primary;
+}
