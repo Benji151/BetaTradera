@@ -93,6 +93,18 @@ export const buildAuctionDetail = (auctionItem: AuctionDTO, user: UserDTO) => {
         bidInput.value="";
     });
 
+
+    const winnerInfo = document.createElement("div");
+    winnerInfo.className = "auction-detail-winner-info";
+    if (auctionItem.status === "ended") {
+        if (auctionItem.winner && auctionItem.winningBid) { 
+        winnerInfo.innerHTML= `winner: ${auctionItem.winner} with a bid of $${auctionItem.winningBid}`;
+        } else {
+            winnerInfo.textContent = "Auction ended with no bids.";
+        }
+    }
+       
+
     const bidHistorysection=document.createElement("div");
     bidHistorysection.className="auction-detail-bid-history";
     const bidHistoryTitle=document.createElement("h3");
@@ -122,6 +134,13 @@ export const buildAuctionDetail = (auctionItem: AuctionDTO, user: UserDTO) => {
         );
     }
 
+    if (auctionItem.status === "ended") {
+        bidInput.disabled = true;
+        bidBtn.disabled = true;
+    }
+
+    auctionDetailContainer.append(detailHeader, detailInfo, bidSection, bidHistorysection, winnerInfo);
+
     socket.off("bidUpdated");
 
     socket.on("bidUpdated",(newBid)=>{
@@ -147,7 +166,26 @@ export const buildAuctionDetail = (auctionItem: AuctionDTO, user: UserDTO) => {
         console.log("New bid added to history");
     });
 
-    auctionDetailContainer.append(detailHeader, detailInfo, bidSection, bidHistorysection);
+    socket.off("auctionEnded");
+
+    socket.on("auctionEnded",(result)=>{
+        if(result.auctionId !== auctionItem.id) return;
+         auctionItem.status="ended";
+         auctionItem.winner=result.winner;
+         auctionItem.winningBid=result.winningBid;
+
+         detailTimeLeft.classList.remove("time-active");
+         detailTimeLeft.classList.add("time-ended");
+         detailTimeLeft.textContent = "Auction Ended";
+         bidInput.disabled = true;
+         bidBtn.disabled = true;
+
+         if (auctionItem.winner != null && auctionItem.winningBid != null) {
+            winnerInfo.textContent=`winner: ${auctionItem.winner} with a bid of $${auctionItem.winningBid}`;
+         } else {
+            winnerInfo.textContent = "Auction ended with no bids.";
+         }
+    });
 }
 
 

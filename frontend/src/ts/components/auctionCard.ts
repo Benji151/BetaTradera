@@ -71,9 +71,20 @@ export const buildAuctionList = (auctionList: AuctionDTO[], user: UserDTO, onAuc
         auctionCardTimeLeft.classList.add("time-ended");
         auctionCardTimeLeft.textContent = "Auction Ended";
       }
+
+      const winnerInfo = document.createElement("p");
+      winnerInfo.className = "auction-card-winner";
+
+      if (!isActive || auctionItem.status === "ended") {
+        if (auctionItem.winner != null && auctionItem.winningBid != null) {
+          winnerInfo.textContent = `Winner: ${auctionItem.winner} with $${auctionItem.winningBid}`;
+        } else {
+          winnerInfo.textContent = "Ended with no bids";
+        }
+      }
    
       auctionCardFooter.append(auctionCardPrice, auctionCardTimeLeft);
-      auctionsCardElement.append(cardHeaderSection, auctionsCardDescription, auctionCardFooter); 
+      auctionsCardElement.append(cardHeaderSection, auctionsCardDescription, auctionCardFooter, winnerInfo); 
       auctionCardsContainer.appendChild(auctionsCardElement);
      
       startCountdown(auctionCardTimeLeft, auctionItem.endsAt);

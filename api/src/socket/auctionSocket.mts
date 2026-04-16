@@ -14,6 +14,51 @@ import type {
   NewBidData,
 } from "../types/socketTypes.mjs";
 
+const endAuctionIfNeeded = async (
+  io: Server<ClientToServerEvents, ServerToClientEvents>,
+  auctionId: string,
+) => {
+  const auction = await Auction.findById(auctionId);
+
+  if (!auction || auction.status === "ended" || auction.endsAt > new Date()) {
+    return;
+  }
+
+  auction.status = "ended";
+
+  const highestBid = [...auction.bids].sort((left, right) => right.amount - left.amount)[0];
+
+  if (highestBid) {
+    auction.winner = highestBid.userId;
+    auction.winningBid = highestBid.amount;
+  }
+
+  await auction.save();
+
+  io.to(auctionId).emit("auctionEnded", {
+    auctionId,
+    winner: auction.winner ?? null,
+    winningBid: auction.winningBid ?? null,
+  });
+};
+
+const scheduleAuctionEnd = (
+  io: Server<ClientToServerEvents, ServerToClientEvents>,
+  auctionId: string,
+  endsAt: Date,
+) => {
+  const timeLeft = new Date(endsAt).getTime() - Date.now();
+
+  if (timeLeft <= 0) {
+    void endAuctionIfNeeded(io, auctionId);
+    return;
+  }
+
+  setTimeout(() => {
+    void endAuctionIfNeeded(io, auctionId);
+  }, timeLeft);
+};
+
 export const registerAuctionSocketHandlers = (
   io: Server<ClientToServerEvents, ServerToClientEvents>,
   socket: Socket<ClientToServerEvents, ServerToClientEvents>,
@@ -44,6 +89,7 @@ export const registerAuctionSocketHandlers = (
         return;
       }
       socket.emit("auctionData", auction); // Send full auction data (including all bids)
+      scheduleAuctionEnd(io, auctionId, auction.endsAt);
     } catch (error) {
       socket.emit("error", { message: "Auction not found" });
     }
@@ -67,6 +113,7 @@ export const registerAuctionSocketHandlers = (
         return socket.emit("bidRejected", "Auction not found");
       }
       if (auction.endsAt < new Date()) {
+        await endAuctionIfNeeded(io, auctionId);
         console.log(`❌ Auction ${auctionId} has ended`);
         return socket.emit("bidRejected", "Auction has ended");
       }
@@ -94,6 +141,7 @@ export const registerAuctionSocketHandlers = (
       console.log(`✅ Bid accepted and saved. Broadcasting to room ${auctionId}`);
       // Broadcast to the room (only members receive it)
       io.to(auctionId).emit("bidUpdated", newBid);
+      scheduleAuctionEnd(io, auctionId, auction.endsAt);
     } catch (error) {
       console.error("Error processing bid:", error);
       socket.emit("bidRejected", "Internal server error");

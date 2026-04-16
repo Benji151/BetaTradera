@@ -8,6 +8,8 @@ export type AuctionDTO = {
     currentPrice: number;
     endsAt: Date;
     createdBy: string;
+    winner?: string | null;
+    winningBid?: number | null;
     status: 'active' | 'ended';
     bids: BidDTO[];
 };

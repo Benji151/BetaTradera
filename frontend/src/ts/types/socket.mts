@@ -13,6 +13,7 @@ export interface ServerToClientEvents {
   bidRejected: (reason: string) => void;
   auctionData: (auction: AuctionDTO) => void;
   auctionsList: (auctions: AuctionDTO[]) => void;
+  auctionEnded: (data: { auctionId: string; winner?: string | null; winningBid?: number | null }) => void;
   error: (data: { message: string }) => void;
 }
 
