@@ -3,8 +3,8 @@ import { buildHeader } from "./ts/components/header";
 import { buildAuctionList } from "./ts/components/auctionCard";
 import { buildAuctionDetail } from "./ts/components/auctionDetail";
 import { io } from "socket.io-client";
-import type { Bid } from "./models/Bid";
 import type { AuctionDTO } from "./models/AuctionDTO";
+import Swal from "sweetalert2";
 
 import type { UserDTO } from "./models/userDTO";
 const storedUser = sessionStorage.getItem("me");
@@ -46,71 +46,6 @@ socket.on("auctionsList", (auctions: AuctionDTO[]) => {
     document.getElementById("auction-detail-container")!.style.display =
       "block";
     buildAuctionDetail(selectedAuction, currentUser);
-  });
-});
-
-const joinBtn = document.getElementById("joinAuctionBtn");
-const leaveBtn = document.getElementById("leaveAuctionBtn");
-const auctionIdInput = document.getElementById("auctionId") as HTMLInputElement;
-const bidInput = document.getElementById("theBid") as HTMLInputElement;
-
-joinBtn?.addEventListener("click", (e) => {
-  e.preventDefault();
-
-  const auctionId = auctionIdInput.value.trim();
-  if (!auctionId) return;
-
-  socket.emit("joinAuction", { auctionId });
-});
-
-leaveBtn?.addEventListener("click", (e) => {
-  e.preventDefault();
-
-  const auctionId = auctionIdInput.value.trim();
-  if (!auctionId) return;
-
-  socket.emit("leaveAuction", { auctionId });
-  alert("You left the auction with id: " + auctionId);
-});
-
-document.getElementById("bidBtn")?.addEventListener("click", async (e) => {
-  e.preventDefault();
-
-  const auctionId = auctionIdInput.value.trim();
-  const amount = Number(bidInput.value);
-
-  if (!auctionId) {
-    alert("Enter auction ID");
-    return;
-  }
-  if (!loggedInUser) {
-    alert("You must be logged in to bid");
-    return;
-  }
-  if (!amount) {
-    alert("Enter a bid amount");
-    return;
-  }
-
-  const response = await fetch(`http://localhost:3000/auctions/${auctionId}`, {
-    credentials: "include",
-  });
-
-  if (!response.ok) {
-    alert("Auction not found");
-    return;
-  }
-
-  const selectedAuction = await response.json();
-
-  if (selectedAuction.createdBy === loggedInUser) {
-    alert("You cannot bid on your own auction");
-    return;
-  }
-
-  socket.emit("newBid", {
-    auctionId,
-    bid: { userId: loggedInUser, amount } as Bid,
   });
 });
 
@@ -203,7 +138,14 @@ document
       }
 
       const createdAuction = await response.json();
-      alert("Auction created:" + JSON.stringify(createdAuction));
+      // alert("Auction created:" + JSON.stringify(createdAuction));
+      await Swal.fire({
+        icon: "success",
+        title: "Auction created!",
+        text: `Auction ID: ${createdAuction.id}`,
+      });
+
+      window.location.href = "/index.html?id=${createdAuction.id}`;";
     } catch (error) {
       alert("Network error creating auction:" + error);
     }

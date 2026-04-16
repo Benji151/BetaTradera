@@ -13,7 +13,7 @@ const sendAuthError = (
 ) => {
   return res.status(statusCode).send({ error: errorMessage });
 };
-//Daniel la till
+//Gör så att req.user går att använda i typescript
 declare module "express-serve-static-core" {
   interface Request {
     user?: UserDTO;
@@ -48,7 +48,7 @@ export const authMiddleware = async (
       return sendAuthError(res, "User not found", STATUS_FORBIDDEN);
     }
 
-    //Daniel la till
+    //Jobbar med req.user, lägger till user data till requesten under requestens gång
     req.user = {
       username: userFromDb.username,
       email: userFromDb.email,
