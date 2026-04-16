@@ -18,6 +18,10 @@ const auctionSchema = new Schema({
 
                 createdBy:{ type: String, required: true},
 
+                winner:{ type: String, default: null},
+                winningBid:{ type: Number, default: null},
+
+
                     status:{ type: String, required: true, enum: ['active', 'ended'], default: 'active'},
 
                     bids:[bidSchema],
@@ -35,6 +39,8 @@ export const convertDbAuctionToDTO = (dbAuction: AuctionFromDb): AuctionDTO => {
         currentPrice: dbAuction.currentPrice,
         endsAt: dbAuction.endsAt,
         createdBy: dbAuction.createdBy,
+        winner: dbAuction.winner ?? null,
+        winningBid: dbAuction.winningBid ?? null,
         status: dbAuction.status,
         bids: dbAuction.bids.map((bid) => ({
             userId: bid.userId,

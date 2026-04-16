@@ -87,10 +87,11 @@ const priceInput = document.getElementById(
 const endsAtInput = document.getElementById(
   "auctionEndsAt",
 ) as HTMLInputElement;
+const createAuctionForm = document.getElementById(
+  "createAuctionForm",
+) as HTMLFormElement | null;
 
-document
-  .getElementById("createAuctionBtn")
-  ?.addEventListener("click", async (e) => {
+createAuctionForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     if (!loggedInUser) {
@@ -106,15 +107,19 @@ document
 
     if (!title) {
       alert("Title is required");
+      return;
     }
     if (!description) {
       alert("Description is required");
+      return;
     }
-    if (!startingPrice) {
+    if (!Number.isFinite(startingPrice) || startingPrice <= 0) {
       alert("Starting price is required");
+      return;
     }
     if (!endsAt) {
       alert("End date is required");
+      return;
     }
 
     try {
@@ -131,6 +136,12 @@ document
           endsAt,
         }),
       });
+      if (response.status === 401 || response.status === 403) {
+        sessionStorage.removeItem("me");
+        alert("Your login has expired. Please log in again.");
+        window.location.href = "/login.html";
+        return;
+      }
       if (!response.ok) {
         const errorData = await response.json();
         alert("Create auction failed:" + JSON.stringify(errorData));
@@ -146,6 +157,8 @@ document
       });
 
       window.location.href = "/index.html?id=${createdAuction.id}`;";
+      alert("Auction created:" + JSON.stringify(createdAuction));
+      window.location.href = "/";
     } catch (error) {
       alert("Network error creating auction:" + error);
     }

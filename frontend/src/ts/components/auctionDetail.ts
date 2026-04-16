@@ -78,6 +78,19 @@ export const buildAuctionDetail = (
 
   bidSection.append(bidInput, bidBtn);
 
+  const winnerInfo = document.createElement("div");
+  winnerInfo.className = "auction-detail-winner-info";
+
+  if (auctionItem.status === "ended") {
+    if (auctionItem.winner != null && auctionItem.winningBid != null) {
+      winnerInfo.textContent = `winner: ${auctionItem.winner} with a bid of $${auctionItem.winningBid}`;
+    } else {
+      winnerInfo.textContent = "Auction ended with no bids.";
+    }
+    bidInput.disabled = true;
+    bidBtn.disabled = true;
+  }
+
   bidBtn.addEventListener("click", () => {
     const BidAumont = Number(bidInput.value);
     if (!BidAumont || BidAumont <= auctionItem.currentPrice) {
@@ -129,12 +142,22 @@ export const buildAuctionDetail = (
     });
   }
 
+  auctionDetailContainer.append(
+    detailHeader,
+    detailInfo,
+    bidSection,
+    bidHistorysection,
+    winnerInfo,
+  );
+
   socket.off("bidUpdated");
 
   socket.on("bidUpdated", (newBid) => {
     console.log("Bid updated received:", newBid);
     auctionItem.currentPrice = newBid.amount;
     detailprice.textContent = `Current Price: ${auctionItem.currentPrice}`;
+    bidInput.placeholder = "Minimum bid: " + (auctionItem.currentPrice + 1);
+
     const noBidsMsg = bidHistorysection.querySelector(".no-bids-message");
     if (noBidsMsg) {
       noBidsMsg.remove();
@@ -150,17 +173,29 @@ export const buildAuctionDetail = (
     updatedBidderAmount.textContent = `: $${newBid.amount}`;
 
     updatedBidRow.append(updatedBidderName, updatedBidderAmount);
-    bidHistorysection.insertBefore(
-      updatedBidRow,
-      bidHistorysection.children[1],
-    );
+    bidHistorysection.insertBefore(updatedBidRow, bidHistorysection.children[1]);
     console.log("New bid added to history");
   });
 
-  auctionDetailContainer.append(
-    detailHeader,
-    detailInfo,
-    bidSection,
-    bidHistorysection,
-  );
+  socket.off("auctionEnded");
+
+  socket.on("auctionEnded", (result) => {
+    if (result.auctionId !== auctionItem.id) return;
+
+    auctionItem.status = "ended";
+    auctionItem.winner = result.winner;
+    auctionItem.winningBid = result.winningBid;
+
+    detailTimeLeft.classList.remove("time-active");
+    detailTimeLeft.classList.add("time-ended");
+    detailTimeLeft.textContent = "Auction Ended";
+    bidInput.disabled = true;
+    bidBtn.disabled = true;
+
+    if (auctionItem.winner != null && auctionItem.winningBid != null) {
+      winnerInfo.textContent = `winner: ${auctionItem.winner} with a bid of $${auctionItem.winningBid}`;
+    } else {
+      winnerInfo.textContent = "Auction ended with no bids.";
+    }
+  });
 };

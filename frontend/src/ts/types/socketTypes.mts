@@ -15,3 +15,9 @@ export interface NewBidData {
   auctionId: string;
   bid: BidData;
 }
+
+export interface EndAuctionData {
+  auctionId: string;
+  winner?: string | null;
+  winningBid?: number | null;
+}
