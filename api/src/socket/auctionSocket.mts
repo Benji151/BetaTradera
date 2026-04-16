@@ -26,13 +26,13 @@ const endAuctionIfNeeded = async (
 
   auction.status = "ended";
 
-  const highestBid = auction.bids.reduce(
-    (currentHighest, bid) =>
-      currentHighest === null || bid.amount > currentHighest.amount
-        ? bid
-        : currentHighest,
-    null,
-  );
+  let highestBid: (typeof auction.bids)[number] | null = null;
+
+  for (const bid of auction.bids) {
+    if (highestBid === null || bid.amount > highestBid.amount) {
+      highestBid = bid;
+    }
+  }
 
   if (highestBid) {
     auction.winner = highestBid.userId;
