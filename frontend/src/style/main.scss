@@ -1,7 +1,8 @@
 @use "./base/variables.scss" as *;
 @use "./base/mixins.scss" as *;
-@use "./base/utils.scss" ;
+@use "./base/utils.scss";
 
 @use "./components/header.scss";
 @use "./components/auctionCard.scss";
 @use "./components/auctionDetail.scss";
+@use "./components/register.scss";

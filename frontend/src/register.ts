@@ -1,4 +1,6 @@
 import "./style/main.scss";
+import { buildHeader } from "./ts/components/header";
+buildHeader();
 
 document
   .getElementById("registerForm")

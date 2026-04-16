@@ -1,5 +1,6 @@
 import "./style/main.scss";
-
+import { buildHeader } from "./ts/components/header";
+buildHeader();
 document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
 
