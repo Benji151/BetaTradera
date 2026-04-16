@@ -155,8 +155,8 @@ createAuctionForm?.addEventListener("submit", async (e) => {
         title: "Auction created!",
         text: `Auction ID: ${createdAuction.id}`,
       });
-
-      window.location.href = "/index.html?id=${createdAuction.id}`;";
+// ha koll
+      window.location.href = `/index.html?id=${createdAuction.id}`;
       alert("Auction created:" + JSON.stringify(createdAuction));
       window.location.href = "/";
     } catch (error) {

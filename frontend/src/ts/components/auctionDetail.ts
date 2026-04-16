@@ -83,7 +83,7 @@ export const buildAuctionDetail = (
 
   if (auctionItem.status === "ended") {
     if (auctionItem.winner != null && auctionItem.winningBid != null) {
-      winnerInfo.textContent = `winner: ${auctionItem.winner} with a bid of $${auctionItem.winningBid}`;
+      winnerInfo.textContent = `Winner: ${auctionItem.winner} with a bid of $${auctionItem.winningBid}`;
     } else {
       winnerInfo.textContent = "Auction ended with no bids.";
     }
@@ -92,8 +92,8 @@ export const buildAuctionDetail = (
   }
 
   bidBtn.addEventListener("click", () => {
-    const BidAumont = Number(bidInput.value);
-    if (!BidAumont || BidAumont <= auctionItem.currentPrice) {
+    const BidAmount = Number(bidInput.value);
+    if (!BidAmount || BidAmount <= auctionItem.currentPrice) {
       alert("Please enter a valid bid amount higher than the current price.");
       return;
     }
@@ -110,22 +110,22 @@ export const buildAuctionDetail = (
 
     socket.emit("newBid", {
       auctionId: auctionItem.id,
-      bid: { userId: loggedInUser.username, amount: BidAumont },
+      bid: { userId: loggedInUser.username, amount: BidAmount },
     });
     bidInput.value = "";
   });
 
-  const bidHistorysection = document.createElement("div");
-  bidHistorysection.className = "auction-detail-bid-history";
+  const bidHistorySection = document.createElement("div");
+  bidHistorySection.className = "auction-detail-bid-history";
   const bidHistoryTitle = document.createElement("h3");
   bidHistoryTitle.textContent = "Bid History";
-  bidHistorysection.appendChild(bidHistoryTitle);
+  bidHistorySection.appendChild(bidHistoryTitle);
 
   if (auctionItem.bids.length === 0) {
     const noBidsMessage = document.createElement("p");
     noBidsMessage.className = "no-bids-message";
     noBidsMessage.textContent = "No bids yet.";
-    bidHistorysection.appendChild(noBidsMessage);
+    bidHistorySection.appendChild(noBidsMessage);
   } else {
     [...auctionItem.bids].reverse().forEach((bid) => {
       const bidRow = document.createElement("div");
@@ -138,7 +138,7 @@ export const buildAuctionDetail = (
       bidAmount.textContent = `: $${bid.amount}`;
 
       bidRow.append(bidderName, bidAmount);
-      bidHistorysection.appendChild(bidRow);
+      bidHistorySection.appendChild(bidRow);
     });
   }
 
@@ -146,7 +146,7 @@ export const buildAuctionDetail = (
     detailHeader,
     detailInfo,
     bidSection,
-    bidHistorysection,
+    bidHistorySection,
     winnerInfo,
   );
 
@@ -158,7 +158,7 @@ export const buildAuctionDetail = (
     detailprice.textContent = `Current Price: ${auctionItem.currentPrice}`;
     bidInput.placeholder = "Minimum bid: " + (auctionItem.currentPrice + 1);
 
-    const noBidsMsg = bidHistorysection.querySelector(".no-bids-message");
+    const noBidsMsg = bidHistorySection.querySelector(".no-bids-message");
     if (noBidsMsg) {
       noBidsMsg.remove();
     }
@@ -173,7 +173,7 @@ export const buildAuctionDetail = (
     updatedBidderAmount.textContent = `: $${newBid.amount}`;
 
     updatedBidRow.append(updatedBidderName, updatedBidderAmount);
-    bidHistorysection.insertBefore(updatedBidRow, bidHistorysection.children[1]);
+    bidHistorySection.insertBefore(updatedBidRow, bidHistorySection.children[1]);
     console.log("New bid added to history");
   });
 
@@ -193,7 +193,7 @@ export const buildAuctionDetail = (
     bidBtn.disabled = true;
 
     if (auctionItem.winner != null && auctionItem.winningBid != null) {
-      winnerInfo.textContent = `winner: ${auctionItem.winner} with a bid of $${auctionItem.winningBid}`;
+      winnerInfo.textContent = `Winner: ${auctionItem.winner} with a bid of $${auctionItem.winningBid}`;
     } else {
       winnerInfo.textContent = "Auction ended with no bids.";
     }

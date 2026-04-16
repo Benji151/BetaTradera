@@ -26,7 +26,13 @@ const endAuctionIfNeeded = async (
 
   auction.status = "ended";
 
-  const highestBid = [...auction.bids].sort((left, right) => right.amount - left.amount)[0];
+  const highestBid = auction.bids.reduce(
+    (currentHighest, bid) =>
+      currentHighest === null || bid.amount > currentHighest.amount
+        ? bid
+        : currentHighest,
+    null,
+  );
 
   if (highestBid) {
     auction.winner = highestBid.userId;
@@ -53,7 +59,7 @@ const scheduleAuctionEnd = (
     void endAuctionIfNeeded(io, auctionId);
     return;
   }
-
+// ha koll
   setTimeout(() => {
     void endAuctionIfNeeded(io, auctionId);
   }, timeLeft);
