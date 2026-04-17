@@ -1,5 +1,5 @@
 import "./style/main.scss";
-import { buildHeader } from "./ts/components/header";
+import { buildHeader } from "./header";
 buildHeader();
 
 document

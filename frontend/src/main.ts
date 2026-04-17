@@ -13,12 +13,5 @@ const currentUser: UserDTO = storedUser
 
 buildHeader();
 
-const auctionDetailContainer = document.getElementById(
-  "auction-detail-container",
-);
-if (auctionDetailContainer) {
-  auctionDetailContainer.style.display = "none";
-}
-
 registerSocketHandlers(currentUser);
 initCreateAuctionHandler();
