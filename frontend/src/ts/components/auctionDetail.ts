@@ -1,12 +1,21 @@
 import { startCountdown } from "../utils/timeLeft";
-import { socket } from "../../main";
+import { socket } from "../utils/socketClient";
 import type { AuctionDTO } from "../../models/AuctionDTO";
-import { createBidHistorySection, createBidSection, displayAuctionResult,getBidValidationMessage, showBidResults,
+import {
+  createBidHistorySection,
+  createBidSection,
+  displayAuctionResult,
+  getBidValidationMessage,
+  showBidResults,
 } from "../utils/auctionHelper";
 
-export const buildAuctionDetail = ( auctionItem: AuctionDTO, loggedInUser: { username: string },) => {
-
-  const auctionDetailContainer = document.getElementById("auction-detail-container",);
+export const buildAuctionDetail = (
+  auctionItem: AuctionDTO,
+  loggedInUser: { username: string },
+) => {
+  const auctionDetailContainer = document.getElementById(
+    "auction-detail-container",
+  );
   if (!auctionDetailContainer) return;
 
   auctionDetailContainer.innerHTML = "";
@@ -18,7 +27,8 @@ export const buildAuctionDetail = ( auctionItem: AuctionDTO, loggedInUser: { use
   backBtn.className = "auction-detail-back-btn";
   backBtn.addEventListener("click", () => {
     document.getElementById("auction-detail-container")!.style.display = "none";
-    document.getElementById("auction-list-cards-container")!.style.display ="block";
+    document.getElementById("auction-list-cards-container")!.style.display =
+      "block";
     socket.emit("leaveAuction", { auctionId: auctionItem.id });
   });
   auctionDetailContainer.appendChild(backBtn);
@@ -67,7 +77,13 @@ export const buildAuctionDetail = ( auctionItem: AuctionDTO, loggedInUser: { use
   winnerInfo.className = "auction-detail-winner-info";
 
   if (auctionItem.status === "ended") {
-    displayAuctionResult(auctionItem, detailTimeLeft, bidBtn, winnerInfo, bidInput);
+    displayAuctionResult(
+      auctionItem,
+      detailTimeLeft,
+      bidBtn,
+      winnerInfo,
+      bidInput,
+    );
   }
 
   bidBtn.addEventListener("click", () => {
