@@ -8,52 +8,50 @@ const STATUS_FORBIDDEN = 403;
 
 const sendAuthError = (
   res: Response,
-  errorMessage: string,
-  statusCode: number,
-) => {
-  return res.status(statusCode).send({ error: errorMessage });
-};
-//Gör så att req.user går att använda i typescript
+  message: string,
+  status = STATUS_UNAUTHORIZED,
+) => res.status(status).send({ error: message });
+
+const getToken = (req: Request) => req.cookies?.login;
+
+const verifyToken = (token: string, secret: string) =>
+  jwt.verify(token, secret) as UserDTO;
+
+const findUser = async (email: string) => User.findOne({ email });
+
 declare module "express-serve-static-core" {
   interface Request {
     user?: UserDTO;
   }
 }
-//
 
 export const authMiddleware = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
+  const token = getToken(req);
+  if (!token) {
+    return sendAuthError(res, "No token provided", STATUS_UNAUTHORIZED);
+  }
+
+  const JWT_SECRET = process.env.JWT_SECRET;
+  if (!JWT_SECRET) {
+    return sendAuthError(res, "JWT secret not configured", STATUS_UNAUTHORIZED);
+  }
+
   try {
-    const authToken = req.cookies["login"];
-    if (!authToken) {
-      return sendAuthError(res, "No token provided", STATUS_UNAUTHORIZED);
-    }
-
-    const JWT_SECRET = process.env.JWT_SECRET;
-    if (!JWT_SECRET) {
-      return sendAuthError(
-        res,
-        "JWT secret not configured",
-        STATUS_UNAUTHORIZED,
-      );
-    }
-
-    const decodedToken = jwt.verify(authToken, JWT_SECRET) as UserDTO;
-    const userFromDb = await User.findOne({ email: decodedToken.email });
+    const decodedToken = verifyToken(token, JWT_SECRET);
+    const userFromDb = await findUser(decodedToken.email);
 
     if (!userFromDb) {
       return sendAuthError(res, "User not found", STATUS_FORBIDDEN);
     }
 
-    //Jobbar med req.user, lägger till user data till requesten under requestens gång
     req.user = {
       username: userFromDb.username,
       email: userFromDb.email,
     };
-    //
 
     next();
   } catch (error) {
