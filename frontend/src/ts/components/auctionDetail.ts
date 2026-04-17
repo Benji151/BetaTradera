@@ -1,5 +1,5 @@
 import { startCountdown } from "../utils/timeLeft";
-import { socket } from "../../main";
+import { socket } from "../utils/socketClient";
 import type { AuctionDTO } from "../../models/AuctionDTO";
 
 export const buildAuctionDetail = (
@@ -173,7 +173,10 @@ export const buildAuctionDetail = (
     updatedBidderAmount.textContent = `: $${newBid.amount}`;
 
     updatedBidRow.append(updatedBidderName, updatedBidderAmount);
-    bidHistorySection.insertBefore(updatedBidRow, bidHistorySection.children[1]);
+    bidHistorySection.insertBefore(
+      updatedBidRow,
+      bidHistorySection.children[1],
+    );
     console.log("New bid added to history");
   });
 
