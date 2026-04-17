@@ -85,29 +85,10 @@ socket.on("error", (error) => {
 
 const createAuctionButton = document.getElementById("createAuctionBtn");
 
-<<<<<<< HEAD
-const titleInput = document.getElementById("auctionTitle") as HTMLInputElement;
-const descriptionInput = document.getElementById(
-  "auctionDescription",
-) as HTMLTextAreaElement;
-const priceInput = document.getElementById(
-  "auctionStartingPrice",
-) as HTMLInputElement;
-const endsAtInput = document.getElementById(
-  "auctionEndsAt",
-) as HTMLInputElement;
-const createAuctionForm = document.getElementById(
-  "createAuctionForm",
-) as HTMLFormElement | null;
-
-createAuctionForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-=======
 createAuctionButton?.addEventListener("click", async (e) => {
   e.preventDefault();
 
   const loggedInUser = sessionStorage.getItem("me");
->>>>>>> frontend-styling
 
   const auctionTitleInput = document.getElementById(
     "auctionTitle",
@@ -189,66 +170,6 @@ createAuctionButton?.addEventListener("click", async (e) => {
       text: `Auction ID: ${createdAuction.id}`,
     });
 
-<<<<<<< HEAD
-    if (!title) {
-      alert("Title is required");
-      return;
-    }
-    if (!description) {
-      alert("Description is required");
-      return;
-    }
-    if (!Number.isFinite(startingPrice) || startingPrice <= 0) {
-      alert("Starting price is required");
-      return;
-    }
-    if (!endsAt) {
-      alert("End date is required");
-      return;
-    }
-
-    try {
-      const response = await fetch("http://localhost:3000/auctions", {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title,
-          description,
-          startingPrice,
-          endsAt,
-        }),
-      });
-      if (response.status === 401 || response.status === 403) {
-        sessionStorage.removeItem("me");
-        alert("Your login has expired. Please log in again.");
-        window.location.href = "/login.html";
-        return;
-      }
-      if (!response.ok) {
-        const errorData = await response.json();
-        alert("Create auction failed:" + JSON.stringify(errorData));
-        return;
-      }
-
-      const createdAuction = await response.json();
-      // alert("Auction created:" + JSON.stringify(createdAuction));
-      await Swal.fire({
-        icon: "success",
-        title: "Auction created!",
-        text: `Auction ID: ${createdAuction.id}`,
-      });
-// ha koll
-      window.location.href = `/index.html?id=${createdAuction.id}`;
-      alert("Auction created:" + JSON.stringify(createdAuction));
-      window.location.href = "/";
-    } catch (error) {
-      alert("Network error creating auction:" + error);
-    }
-  });
-=======
     window.location.href = "/index.html";
   } catch (error) {
     await Swal.fire({
@@ -258,4 +179,3 @@ createAuctionButton?.addEventListener("click", async (e) => {
     });
   }
 });
->>>>>>> frontend-styling
