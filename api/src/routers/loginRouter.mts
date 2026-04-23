@@ -1,7 +1,7 @@
 import express from "express";
 import { login } from "../controllers/loginController.mjs";
 import jwt from "jsonwebtoken";
-import { ConvertDbUserToDTO } from "../models/userSchema.mjs";
+import { ConvertDbUserToDTO, type UserWithId } from "../models/userSchema.mjs";
 
 export const loginRouter = express.Router();
 
@@ -25,19 +25,35 @@ loginRouter.post("/", async (req, res) => {
       throw Error("JWT_SECRET is not defined");
     }
 
-    const token = jwt.sign(ConvertDbUserToDTO(loggedInUser), secret);
+    const token = jwt.sign(
+      ConvertDbUserToDTO(loggedInUser as UserWithId),
+      secret,
+      {
+        expiresIn: "1h",
+      },
+    );
 
     const expires = new Date();
     expires.setHours(expires.getHours() + 1);
 
     res.cookie("login", token, {
-      httpOnly: false,
+      httpOnly: true,
+      /* sameSite: "strict",
+      secure: isProduction, */
       expires,
     });
 
     res.status(200).json({ name: loggedInUser.username });
-  } catch (error: any) {
+  } catch (error) {
     console.error(error);
-    res.status(500).json({ error: error.message });
+    if (error instanceof Error) {
+      if (
+        error.message === "Invalid credentials" ||
+        error.message.startsWith("Could not find user")
+      ) {
+        return res.status(401).json({ error: "Invalid email or password" });
+      }
+    }
+    res.status(500).json({ error: "Something went wrong" });
   }
 });

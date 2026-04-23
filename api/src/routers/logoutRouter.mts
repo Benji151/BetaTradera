@@ -13,8 +13,12 @@ logoutRouter.post("/", async (_, res) => {
     });
 
     res.status(200).json(result);
-  } catch (error: any) {
+  } catch (error) {
     console.error(error);
-    res.status(400).json({ error: error.message });
+    res
+      .status(400)
+      .json({
+        error: error instanceof Error ? error.message : "Something went wrong",
+      });
   }
 });

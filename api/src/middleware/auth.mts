@@ -49,6 +49,7 @@ export const authMiddleware = async (
     }
 
     req.user = {
+      userId: userFromDb._id.toString(),
       username: userFromDb.username,
       email: userFromDb.email,
     };

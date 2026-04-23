@@ -14,7 +14,7 @@ const STATUS_INTERNAL_ERROR = 500;
 
 export const auctionRouter = Express.Router();
 
-auctionRouter.get("/", async (_, res) => {
+auctionRouter.get("/", authMiddleware, async (_, res) => {
   try {
     const auctions = await getAllAuctions();
     res.status(STATUS_OK).json(auctions);
@@ -25,9 +25,16 @@ auctionRouter.get("/", async (_, res) => {
   }
 });
 
-auctionRouter.get("/:id", async (req, res) => {
+auctionRouter.get("/:id", authMiddleware, async (req, res) => {
   try {
-    const auction = await getAuctionById(req.params.id);
+    /* const auction = await getAuctionById(req.params.id); */
+    const { id } = req.params as { id: string };
+    if (!id) {
+      return res
+        .status(STATUS_BAD_REQUEST)
+        .json({ message: "Missing auction ID" });
+    }
+    const auction = await getAuctionById(id);
     if (!auction) {
       return res
         .status(STATUS_NOT_FOUND)
