@@ -25,13 +25,17 @@ loginRouter.post("/", async (req, res) => {
       throw Error("JWT_SECRET is not defined");
     }
 
-    const token = jwt.sign(ConvertDbUserToDTO(loggedInUser), secret);
+    const token = jwt.sign(ConvertDbUserToDTO(loggedInUser), secret, {
+      expiresIn: "1h",
+    });
 
     const expires = new Date();
     expires.setHours(expires.getHours() + 1);
 
     res.cookie("login", token, {
-      httpOnly: false,
+      httpOnly: true,
+      sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
       expires,
     });
 
