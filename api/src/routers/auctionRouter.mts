@@ -1,4 +1,4 @@
-import express from "express";
+/* import express from "express";
 import {
   getAllAuctions,
   getAuctionById,
@@ -25,3 +25,4 @@ auctionRouter.get("/:id", authMiddleware, async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+ */

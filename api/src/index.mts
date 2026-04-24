@@ -14,7 +14,7 @@ import type {
   ServerToClientEvents,
 } from "./types/socket.mjs";
 import { auctionRouter } from "./routers/auctionRoutes.mjs";
-//import type { AuctionChat } from "./models/auctionChat.mjs";
+import { verifyToken } from "./middleware/auth.mjs";
 
 dotenv.config();
 
@@ -38,14 +38,45 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
   },
 });
 
-// const auctions = ["Lampor", "Glas", "Skor"];
-// const auctionChat: AuctionChat[] = [];
+io.use((socket, next) => {
+  const cookies = socket.handshake.headers.cookie;
+
+  if (!cookies) {
+    socket.data.user = null;
+    return next();
+  }
+  const loginCookie = cookies
+    .split(";")
+    .find((cookie) => cookie.trim().startsWith("login="));
+
+  if (!loginCookie) {
+    socket.data.user = null;
+    return next();
+  }
+
+  const token = loginCookie.split("=")[1];
+  if (!token) {
+    return next(new Error("Invalid login cookie format"));
+  }
+
+  try {
+    const JWT_SECRET = process.env.JWT_SECRET;
+    if (!JWT_SECRET) {
+      return next(new Error("JWT secret not configured"));
+    }
+
+    const decoded = verifyToken(token, JWT_SECRET);
+    socket.data.user = decoded;
+    next();
+  } catch {
+    socket.data.user = null;
+    next();
+  }
+});
 
 io.on("connection", (socket) => {
   registerAuctionSocketHandlers(io, socket);
   console.log("A new user connected");
-
-  // socket.on("newBid", (theBid: Bid)
 
   socket.on("disconnect", () => {
     console.log("A user disconnected");
@@ -60,14 +91,12 @@ if (!dbUrl) throw Error("You are missing Mongo Url");
 app.use(json());
 app.use(cookieParser());
 
-//Våra routers ska läggas in här:
 app.use("/register", registerRouter);
 app.use("/login", loginRouter);
 app.use("/logout", logoutRouter);
 app.use("/auctions", auctionRouter);
 
-// Test-route
-app.get("/", (req, res) => {
+app.get("/", (_, res) => {
   res.json({
     message: "Auktions-API är igång!",
     endpoints: {

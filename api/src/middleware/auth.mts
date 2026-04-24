@@ -14,7 +14,7 @@ const sendAuthError = (
 
 const getToken = (req: Request) => req.cookies?.login;
 
-const verifyToken = (token: string, secret: string) =>
+export const verifyToken = (token: string, secret: string) =>
   jwt.verify(token, secret) as UserDTO;
 
 const findUser = async (email: string) => User.findOne({ email });
@@ -49,6 +49,7 @@ export const authMiddleware = async (
     }
 
     req.user = {
+      userId: userFromDb._id.toString(),
       username: userFromDb.username,
       email: userFromDb.email,
     };
