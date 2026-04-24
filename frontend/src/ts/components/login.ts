@@ -1,5 +1,5 @@
-import "./style/main.scss";
-import { buildHeader } from "./ts/components/header";
+import "../../style/main.scss";
+import { buildHeader } from "./header";
 buildHeader();
 document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -23,6 +23,6 @@ document.getElementById("loginForm")?.addEventListener("submit", async (e) => {
   if (response.status === 200) {
     const data = await response.json();
     sessionStorage.setItem("me", data.name);
-    location.href = "/"; // Redirect to homepage
+    location.href = "/";
   }
 });

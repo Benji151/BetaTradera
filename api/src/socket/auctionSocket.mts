@@ -59,7 +59,7 @@ const scheduleAuctionEnd = (
     void endAuctionIfNeeded(io, auctionId);
     return;
   }
-// ha koll
+
   setTimeout(() => {
     void endAuctionIfNeeded(io, auctionId);
   }, timeLeft);
@@ -111,7 +111,15 @@ export const registerAuctionSocketHandlers = (
   // Handle new bids
   socket.on("newBid", async (data: NewBidData) => {
     const { auctionId, bid } = data;
-    console.log(`💰 New bid received: Auction ${auctionId}, Amount: ${bid.amount}, User: ${bid.userId}`);
+
+    const authenticatedUser = socket.data.user;
+    if (!authenticatedUser) {
+      return socket.emit("bidRejected", "Not authenticated");
+    }
+
+    console.log(
+      `💰 New bid received: Auction ${auctionId}, Amount: ${bid.amount}, User: ${authenticatedUser.username}`,
+    );
     try {
       const auction = await Auction.findById(auctionId);
       if (!auction) {
@@ -124,19 +132,21 @@ export const registerAuctionSocketHandlers = (
         return socket.emit("bidRejected", "Auction has ended");
       }
       if (bid.amount <= auction.currentPrice) {
-        console.log(`❌ Bid ${bid.amount} is not higher than current price ${auction.currentPrice}`);
+        console.log(
+          `❌ Bid ${bid.amount} is not higher than current price ${auction.currentPrice}`,
+        );
         return socket.emit(
           "bidRejected",
           "Bid amount must be higher than current price",
         );
       }
-      if (auction.createdBy === bid.userId) {
+      if (auction.createdBy === authenticatedUser.username) {
         return socket.emit("bidRejected", "You cannot bid on your own auction");
       }
 
       // Add and save the bid
       const newBid = {
-        userId: bid.userId,
+        userId: authenticatedUser.username,
         amount: bid.amount,
         createdAt: new Date(),
       };
@@ -144,13 +154,15 @@ export const registerAuctionSocketHandlers = (
       auction.currentPrice = bid.amount;
       await auction.save();
 
-      console.log(`✅ Bid accepted and saved. Broadcasting to room ${auctionId}`);
-      // Broadcast to the room (only members receive it)
+      console.log(
+        `✅ Bid accepted and saved. Broadcasting to room ${auctionId}`,
+      );
+
       io.to(auctionId).emit("bidUpdated", newBid);
       scheduleAuctionEnd(io, auctionId, auction.endsAt);
     } catch (error) {
-      console.error("Error processing bid:", error);
-      socket.emit("bidRejected", "Internal server error");
+      console.error("Error in newBid: ", error);
+      socket.emit("bidRejected", "Failed to process bid");
     }
   });
 };

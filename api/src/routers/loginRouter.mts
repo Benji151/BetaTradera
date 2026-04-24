@@ -38,8 +38,8 @@ loginRouter.post("/", async (req, res) => {
 
     res.cookie("login", token, {
       httpOnly: true,
-      /* sameSite: "strict",
-      secure: isProduction, */
+      sameSite: "strict",
+      secure: process.env.NODE_ENV === "production",
       expires,
     });
 
